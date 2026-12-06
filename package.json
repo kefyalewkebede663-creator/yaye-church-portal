@@ -1,7 +1,7 @@
 {
   "name": "yaye-misgana-church-portal",
-  "version": "1.0.0",
-  "description": "Ethiopia Misgana Evangelical Church - Yaye Local Church 10-Dashboard Portal",
+  "version": "2.0.0",
+  "description": "Ethiopia Misgana Evangelical Church - Yaye Local Church 10-Dashboard Portal & 20 Premium Features",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

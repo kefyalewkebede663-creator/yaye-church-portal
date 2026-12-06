@@ -1,12 +1,10 @@
 (function () {
-  // 1. Register PWA Service Worker
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     });
   }
 
-  // 2. PWA Install Prompt Handler
   let deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -24,9 +22,7 @@
     }
   });
 
-  // 3. Dark / Light Mode Toggle (Persists in localStorage)
-  const savedTheme = localStorage.getItem('yaye-theme');
-  if (savedTheme === 'dark') {
+  if (localStorage.getItem('yaye-theme') === 'dark') {
     document.documentElement.classList.add('yaye-dark');
   }
 
@@ -36,7 +32,6 @@
     showYayeToast(isDark ? '🌙 ጨለማ ገጽታ (Dark Mode) በርቷል' : '☀️ ብርሃን ገጽታ (Light Mode) በርቷል');
   };
 
-  // 4. Toast Notification System
   window.showYayeToast = function (msg, borderColor = '#22c55e') {
     let container = document.getElementById('yaye-toast-container');
     if (!container) {
@@ -49,66 +44,48 @@
     toast.style.borderLeftColor = borderColor;
     toast.textContent = msg;
     container.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transition = 'opacity 0.3s ease';
-      setTimeout(() => toast.remove(), 300);
-    }, 3400);
+    setTimeout(() => { toast.remove(); }, 3400);
   };
 
-  // Auto-show toast if URL has ?saved=1 or ?ok=1
   const params = new URLSearchParams(window.location.search);
-  if (params.get('saved') || params.get('ok') || params.get('success')) {
+  if (params.get('saved') || params.get('ok')) {
     window.addEventListener('DOMContentLoaded', () => {
       showYayeToast('✅ መረጃዎ በተሳካ ሁኔታ ተመዝግቧል!');
     });
   }
 
-  // 5. Animated Stat Counters (0 -> Target)
   function runCounters() {
     document.querySelectorAll('[data-count]').forEach((el) => {
       const target = parseInt(el.getAttribute('data-count'), 10) || 0;
-      const duration = 900;
       const start = performance.now();
       function step(now) {
-        const progress = Math.min((now - start) / duration, 1);
-        el.textContent = Math.floor(progress * target).toLocaleString();
-        if (progress < 1) requestAnimationFrame(step);
+        const p = Math.min((now - start) / 850, 1);
+        el.textContent = Math.floor(p * target).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
         else el.textContent = target.toLocaleString();
       }
       requestAnimationFrame(step);
     });
   }
 
-  // 6. Live Sunday Worship / Event Countdown Timer
   function startCountdown() {
-    const box = document.getElementById('yaye-countdown');
-    if (!box) return;
-    function getNextSundayMorning() {
-      const now = new Date();
-      const target = new Date(now);
-      const day = now.getDay();
-      const diff = (7 - day) % 7;
-      target.setDate(now.getDate() + (diff === 0 && now.getHours() >= 9 ? 7 : diff));
-      target.setHours(9, 0, 0, 0);
-      return target;
-    }
-    const targetDate = getNextSundayMorning();
+    if (!document.getElementById('yaye-countdown')) return;
+    const now = new Date();
+    const target = new Date(now);
+    const diffDays = (7 - now.getDay()) % 7;
+    target.setDate(now.getDate() + (diffDays === 0 && now.getHours() >= 9 ? 7 : diffDays));
+    target.setHours(9, 0, 0, 0);
+
     setInterval(() => {
-      const diff = Math.max(0, targetDate - new Date());
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
+      const diff = Math.max(0, target - new Date());
       const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v).padStart(2, '0'); };
-      set('cd-days', d);
-      set('cd-hours', h);
-      set('cd-mins', m);
-      set('cd-secs', s);
+      set('cd-days', Math.floor(diff / 86400000));
+      set('cd-hours', Math.floor((diff % 86400000) / 3600000));
+      set('cd-mins', Math.floor((diff % 3600000) / 60000));
+      set('cd-secs', Math.floor((diff % 60000) / 1000));
     }, 1000);
   }
 
-  // 7. Interactive Prayer Wall Counter ("🙏 አብሬ ጸልያለሁ")
   window.prayForRequest = async function (id, btn) {
     try {
       btn.disabled = true;
@@ -123,7 +100,6 @@
     }
   };
 
-  // 8. Inject Floating Mobile Bottom Navigation Bar
   function injectMobileNav() {
     if (document.querySelector('.yaye-mobile-nav')) return;
     const p = window.location.pathname;
