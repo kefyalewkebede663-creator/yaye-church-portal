@@ -1,14 +1,7 @@
 /**
- * Yaye Local Church Portal - Upgrade Module (Part 1 & Part 2)
- * Drop-in module for:
- *  1. UptimeRobot /health endpoint (keeps Render Free Tier awake)
- *  2. Security headers & default-password reminder helper
- *  3. Public Hub Hero Banner & Weekly Bible Verse HTML generator
- *  4. PWA <head> tags helper
+ * upgrade-middleware.js — UptimeRobot /health + Security Headers + PWA + Hero Banner
  */
-
 function attachUpgradeRoutes(app) {
-  // 1. Lightweight Health Check for UptimeRobot (ping every 10 minutes)
   app.get('/health', (req, res) => {
     res.status(200).json({
       status: 'ok',
@@ -17,7 +10,6 @@ function attachUpgradeRoutes(app) {
     });
   });
 
-  // 2. Basic Security Headers
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
@@ -26,7 +18,6 @@ function attachUpgradeRoutes(app) {
   });
 }
 
-// 3. PWA & Enhanced Theme <head> tags (inject inside <head> in ui-theme.js)
 function getPwaHeadTags() {
   return `
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
@@ -41,7 +32,6 @@ function getPwaHeadTags() {
   `;
 }
 
-// 4. Public Hub Hero Banner + Weekly Verse + Service Times
 function renderPublicHeroBanner(options = {}) {
   const verse = options.verse || '«እግዚአብሔር እረኛዬ ነው፥ የሚያሳጣኝም የለም።» — መዝሙር 23:1';
   const churchNameEn = options.churchNameEn || 'Ethiopia Misgana Evangelical Church — Yaye Local Church';
@@ -75,7 +65,6 @@ function renderPublicHeroBanner(options = {}) {
   `;
 }
 
-// 5. Chairperson Security Reminder Banner (for default passwords)
 function renderPasswordReminderBanner() {
   return `
     <div class="yaye-security-alert no-print">
