@@ -1,8 +1,9 @@
 /**
  * server.js — Yaye Local Church Portal (Ethiopia Misgana Evangelical Church)
- * Main Express Server + PostgreSQL (NeonDB) + Session + Upgrade Middleware
+ * Crash-proof Express Server + PostgreSQL (NeonDB) + Session + 20-Feature Upgrade Middleware
  */
-require('dotenv').config();
+try { require('dotenv').config(); } catch (_) {}
+
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -11,9 +12,13 @@ const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
 const { Pool } = require('pg');
 const multer = require('multer');
-const helmet = require('helmet');
-const compression = require('compression');
 const bcrypt = require('bcryptjs');
+
+// Optional packages (never crash if missing from package.json)
+let helmet = null;
+let compression = null;
+try { helmet = require('helmet'); } catch (_) {}
+try { compression = require('compression'); } catch (_) {}
 
 const { attachUpgradeRoutes } = require('./upgrade-middleware');
 
@@ -24,22 +29,23 @@ const isProd = process.env.NODE_ENV === 'production';
 // Trust Render reverse proxy (required for secure cookies & rate-limit)
 app.set('trust proxy', 1);
 
-// 1. Attach /health (UptimeRobot) & Upgrade Security Headers FIRST
-attachUpgradeRoutes(app);
+// 1. Optional Compression & Security Headers
+if (compression) {
+    app.use(compression());
+}
+if (helmet) {
+    app.use(helmet({
+        contentSecurityPolicy: false,
+        crossOriginEmbedderPolicy: false
+    }));
+}
 
-// 2. Compression & Security Headers
-app.use(compression());
-app.use(helmet({
-    contentSecurityPolicy: false,
-    crossOriginEmbedderPolicy: false
-}));
-
-// 3. Body Parsers & Static Assets
+// 2. Body Parsers & Static Assets
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d' }));
 
-// 4. PostgreSQL (NeonDB) Connection Pool with Keep-Alive & SSL
+// 3. PostgreSQL (NeonDB) Connection Pool with Keep-Alive & SSL
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('localhost')
@@ -64,7 +70,7 @@ const qOne = async (text, params = []) => {
     return res.rows[0] || null;
 };
 
-// 5. Session Store (PostgreSQL backed)
+// 4. Session Store (PostgreSQL backed)
 app.use(session({
     store: new pgSession({
         pool,
@@ -83,7 +89,7 @@ app.use(session({
     }
 }));
 
-// 6. Uploads Directory & Persistent DB File Fallback (for Render Ephemeral Disk)
+// 5. Uploads Directory & Persistent DB File Fallback (for Render Ephemeral Disk)
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
@@ -119,7 +125,7 @@ const saveFileToDb = async (file) => {
     return file.filename;
 };
 
-// 7. Database Initialization & Default Staff Seeding
+// 6. Database Initialization & Default Staff Seeding
 async function initDb() {
     await q(`
         CREATE TABLE IF NOT EXISTS stored_files (
@@ -237,6 +243,7 @@ async function initDb() {
             assigned_elder TEXT,
             status TEXT DEFAULT 'Open',
             elder_notes TEXT,
+            prayed_count INT DEFAULT 1,
             created_at TIMESTAMPTZ DEFAULT NOW()
         );
     `);
@@ -264,7 +271,6 @@ async function initDb() {
         );
     `);
 
-    // Seed default staff accounts if empty
     const defaults = [
         ['chairperson', 'chairperson', 'Yaye Church Chairperson', 'YayeChair2026!'],
         ['secretary', 'secretary', 'Yaye Church Secretary', 'YayeSec2026!'],
@@ -324,7 +330,10 @@ const ctx = {
     requireRole
 };
 
-// 8. Mount Portal Route Modules (safely if present)
+// 7. Attach 20-Feature Upgrade Routes (/health, /prayer-wall, /member-card, /certificate, /export/*.csv)
+attachUpgradeRoutes(app, ctx);
+
+// 8. Mount Portal Route Modules
 const routeModules = [
     './public-portal',
     './admin-portals',
