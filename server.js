@@ -70,12 +70,12 @@ const qOne = async (text, params = []) => {
     return res.rows[0] || null;
 };
 
-// 4. Session Store (PostgreSQL backed)
+// 4. Session Store (Uses existing NeonDB 'session' table so session_pkey never conflicts)
 app.use(session({
     store: new pgSession({
         pool,
-        tableName: 'user_sessions',
-        createTableIfMissing: true,
+        tableName: 'session',
+        createTableIfMissing: false,
         pruneSessionInterval: 60 * 15
     }),
     secret: process.env.SESSION_SECRET || 'YayeChurchPortalSecret2026!',
