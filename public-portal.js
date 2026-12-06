@@ -1,3 +1,96 @@
+cards.map(c => `
+            <a class="hubconst { renderPublicHeroBanner } = require('./upgrade-middleware');
+/**
+ * public-portal.js — Portal Home (10 Dashboards), Staff Login, & 5 Direct-Access Public Portals
+ *  #6 Special Gifts (with Dynamic Bank/Telebirr Accounts)
+ *  #7 Suggestion Box (Named or Anonymous)
+ *  #8 Elders & Pastoral Care Request Form
+ *  #9 Membership Registration Form (Photo + Ministry + Cell Group)
+ *  #10 Public Church Reading Hub (Announcements, Schedule, Sermons, Ministries, Bank Info)
+ *  Plus: /verify-member/:code, /qr.png, /files/:name
+ */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const xss = require('xss');
+const bwipjs = require('bwip-js');
+const rateLimit = require('express-rate-limit');
+const { t, DICT, getVerseOfTheDay, addisNowIso } = require('./i18n');
+const { esc, money, getLang, renderLayout } = require('./ui-theme');
+
+module.exports = function mountPublicPortal(app, ctx) {
+    const { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity, lazyPruneSessions } = ctx;
+
+    const formLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 40, standardHeaders: true, legacyHeaders: false });
+    const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 25, standardHeaders: true, legacyHeaders: false });
+
+    const roleRoute = (role) => ({
+        chairperson: '/chairperson',
+        secretary: '/secretary',
+        treasurer: '/treasurer',
+        auditor: '/auditor',
+        deacon: '/deacon',
+        elders: '/elders'
+    })[role] || '/';
+
+    // ---- Persistent file serving (Disk + PostgreSQL fallback for Render redeploys) ----
+    app.get('/files/:name', async (req, res) => {
+        const name = path.basename(String(req.params.name || ''));
+        if (!name || name.startsWith('.')) return res.status(404).end();
+        const fp = path.join(uploadDir, name);
+        if (fs.existsSync(fp)) {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            return res.sendFile(fp);
+        }
+        try {
+            await ready;
+            const row = await qOne('SELECT mime, data FROM stored_files WHERE name=$1', [name]);
+            if (!row) return res.status(404).end();
+            try { fs.writeFileSync(fp, row.data); } catch (_) {}
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            res.type(row.mime || path.extname(name) || 'bin').send(row.data);
+        } catch (_) { res.status(404).end(); }
+    });
+
+    // ---- Fast cached QR PNG generator ----
+    const qrCache = new Map();
+    app.get('/qr.png', async (req, res) => {
+        const txt = String(req.query.d || '').slice(0, 300);
+        if (!txt) return res.status(400).end();
+        if (qrCache.has(txt)) {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            return res.type('png').send(qrCache.get(txt));
+        }
+        try {
+            const png = await bwipjs.toBuffer({ bcid: 'qrcode', text: txt, scale: 4, paddingwidth: 2, paddingheight: 2, backgroundcolor: 'FFFFFF', barcolor: '000000' });
+            if (qrCache.size > 200) qrCache.delete(qrCache.keys().next().value);
+            qrCache.set(txt, png);
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            res.type('png').send(png);
+        } catch (_) { res.status(500).end(); }
+    });
+
+    // ---- HOME: 10-Dashboard Master Portal Hub ----
+    app.get('/', async (req, res) => {
+        const lang = getLang(req);
+        const cards = [
+            { num: 1, icon: '👑', title: t(lang, 'd1Title'), desc: t(lang, 'd1Desc'), href: `/chairperson?lang=${lang}`, badge: t(lang, 'staffBadge'), grad: 'linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#b45309 100%)' },
+            { num: 2, icon: '📝', title: t(lang, 'd2Title'), desc: t(lang, 'd2Desc'), href: `/secretary?lang=${lang}`, badge: t(lang, 'staffBadge'), grad: 'linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#0284c7 100%)' },
+            { num: 3, icon: '💰', title: t(lang, 'd3Title'), desc: t(lang, 'd3Desc'), href: `/treasurer?lang=${lang}`, badge: t(lang, 'staffBadge'), grad: 'linear-gradient(135deg,#064e3b 0%,#059669 60%,#d97706 100%)' },
+            { num: 4, icon: '🔍', title: t(lang, 'd4Title'), desc: t(lang, 'd4Desc'), href: `/auditor?lang=${lang}`, badge: t(lang, 'staffBadge'), grad: 'linear-gradient(135deg,#4c1d95 0%,#7c3aed 60%,#2563eb 100%)' },
+            { num: 5, icon: '🧺', title: t(lang, 'd5Title'), desc: t(lang, 'd5Desc'), href: `/deacon?lang=${lang}`, badge: t(lang, 'staffBadge'), grad: 'linear-gradient(135deg,#7c2d12 0%,#d97706 65%,#f59e0b 100%)' },
+            { num: 6, icon: '🎁', title: t(lang, 'd6Title'), desc: t(lang, 'd6Desc'), href: `/special-gifts?lang=${lang}`, badge: t(lang, 'openBadge'), grad: 'linear-gradient(135deg,#881337 0%,#e11d48 60%,#f59e0b 100%)' },
+            { num: 7, icon: '💬', title: t(lang, 'd7Title'), desc: t(lang, 'd7Desc'), href: `/suggestions?lang=${lang}`, badge: t(lang, 'openBadge'), grad: 'linear-gradient(135deg,#134e4a 0%,#0d9488 60%,#0284c7 100%)' },
+            { num: 8, icon: '🙏', title: t(lang, 'd8Title'), desc: t(lang, 'd8Desc'), href: `/elders-request?lang=${lang}`, badge: t(lang, 'openPlusLogin'), grad: 'linear-gradient(135deg,#581c87 0%,#9333ea 60%,#db2777 100%)' },
+            { num: 9, icon: '🪪', title: t(lang, 'd9Title'), desc: t(lang, 'd9Desc'), href: `/membership-form?lang=${lang}`, badge: t(lang, 'openBadge'), grad: 'linear-gradient(135deg,#14532d 0%,#16a34a 60%,#0d9488 100%)' },
+            { num: 10, icon: '📢', title: t(lang, 'd10Title'), desc: t(lang, 'd10Desc'), href: `/public-hub?lang=${lang}`, badge: t(lang, 'openBadge'), grad: 'linear-gradient(135deg,#991b1b 0%,#b45309 55%,#1e3a8a 100%)' }
+        ];
+
+        const gridHtml = -card" href="${c.href}" style="background:${c.grad}">
+              <div>
+                <div class="ic">${c.icon}</div>
+const { renderPublicHeroBanner } = require('./upgrade-middleware');
 /**
  * public-portal.js — Portal Home (10 Dashboards), Staff Login, & 5 Direct-Access Public Portals
  *  #6 Special Gifts (with Dynamic Bank/Telebirr Accounts)
@@ -99,10 +192,7 @@ module.exports = function mountPublicPortal(app, ctx) {
             </a>`).join('');
 
         const body = `
-          <div class="verse-box">
-            <p>✝️ ${esc(getVerseOfTheDay(lang))}</p>
-            <small>${esc(t(lang, 'motto'))}</small>
-          </div>
+          ${renderPublicHeroBanner({ verse: esc(getVerseOfTheDay(lang)) })}
           <div class="hub-grid">${gridHtml}</div>`;
         res.send(renderLayout(req, { title: t(lang, 'churchName'), body }));
     });
