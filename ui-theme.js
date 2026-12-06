@@ -1,3 +1,4 @@
+const { getPwaHeadTags } = require('./upgrade-middleware');
 /**
  * ui-theme.js — Luxury ALLS-Style Multi-Theme Background & Colored Font Engine
  * Includes Live Ethiopian Clock & Calendar, 3-Language Switcher (Amharic / English / Sidaamu Afoo),
