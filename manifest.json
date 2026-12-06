@@ -1,0 +1,25 @@
+{
+  "name": "Ethiopia Misgana Evangelical Church - Yaye Local Church Portal",
+  "short_name": "Yaye Church",
+  "description": "Official 10-Dashboard Church Management & Public Reading Hub for Yaye Local Church.",
+  "start_url": "/public-hub",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b192c",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
