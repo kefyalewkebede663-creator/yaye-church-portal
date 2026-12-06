@@ -1,12 +1,12 @@
-const CACHE_NAME = 'yaye-church-portal-v2';
+const CACHE_NAME = 'yaye-church-portal-v3-20features';
 const STATIC_ASSETS = [
   '/',
   '/public-hub',
   '/logo.png',
   '/favicon.png',
   '/manifest.json',
-  '/enhanced-theme.css',
-  '/pwa-install.js'
+  '/premium-design.css',
+  '/premium-app.js'
 ];
 
 self.addEventListener('install', (event) => {

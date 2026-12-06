@@ -1,8 +1,8 @@
 {
   "name": "Ethiopia Misgana Evangelical Church - Yaye Local Church Portal",
   "short_name": "Yaye Church",
-  "description": "Official 10-Dashboard Church Management & Public Reading Hub for Yaye Local Church.",
-  "start_url": "/public-hub",
+  "description": "Complete 10-Dashboard Church Management & Public Reading Hub for Yaye Local Church.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
