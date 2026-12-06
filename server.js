@@ -7,6 +7,8 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
+const { attachUpgradeRoutes } = require('./upgrade-middleware');
+attachUpgradeRoutes(app);
 const session = require('express-session');
 const pgSession = require('connect-pg-simple')(session);
 const multer = require('multer');
