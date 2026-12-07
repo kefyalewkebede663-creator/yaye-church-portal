@@ -136,7 +136,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
           </div>
           <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
             <div style="display:flex;flex-direction:column;gap:8px;">
-              <a href="${esc(c.telegram_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:800;font-size:0.82rem;text-align:center;box-shadow:0 6px 16px rgba(2,132,199,0.4);">✈️ ${L(lang, 'ቴሌግራም ቻናል ተቀላቀል', 'Join Telegram Channel', 'Telegram Chaanele E'a')} (@yayemisiganachurch)</a>
+              <a href="${esc(c.telegram_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:800;font-size:0.82rem;text-align:center;box-shadow:0 6px 16px rgba(2,132,199,0.4);">✈️ ${L(lang, 'ቴሌግራም ቻናል ተቀላቀል', 'Join Telegram Channel', 'Telegram Chaanele E\'a')} (@yayemisiganachurch)</a>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <a href="${telHref}" style="background:linear-gradient(135deg,#15803d,#10b981);color:#fff;text-decoration:none;padding:8px 15px;border-radius:999px;font-weight:800;font-size:0.8rem;">📞 ${L(lang, 'አሁን ደውል', 'Call Now', 'Xa Bilbili')}</a>
                 <a href="${esc(c.map_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;text-decoration:none;padding:8px 15px;border-radius:999px;font-weight:800;font-size:0.8rem;">🗺️ ${L(lang, 'Google ካርታ', 'Google Maps', 'Google Kaarta')}</a>
