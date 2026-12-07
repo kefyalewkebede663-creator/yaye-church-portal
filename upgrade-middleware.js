@@ -209,7 +209,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
   app.get('/health', (req, res) => {
     const now = getEthiopianNow();
-    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: '3-luxury-certificates-studio', timestamp: new Date().toISOString() });
+    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: '1page-landscape-editable-5x4-certs', timestamp: new Date().toISOString() });
   });
 
   // Interactive Prayer Wall (Elders Royal Orchid Theme)
@@ -262,13 +262,12 @@ function attachUpgradeRoutes(app, ctx = {}) {
     } catch (_) { res.json({ prayed_count: 1 }); }
   });
 
-  // Certificate Studio — 3 Distinct High-Luxury Designs (Ministry Appreciation, Holy Baptism, Holy Marriage)
+  // Certificate Studio — Strict 1-Page A4 Landscape, 100% Inline Editable + 5 Backgrounds, 5 Styles, 5 Borders, 5 Shapes
   app.get('/certificate', guard('chairperson', 'secretary', 'elders'), (req, res) => {
     const lang = getActiveLang(req);
     const nowEth = getEthiopianNow();
     const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    // Normalize certificate key from query (supports both short keys & legacy Amharic/English type strings from /elders/weddings)
     const rawType = String(req.query.kind || req.query.type || 'ministry').toLowerCase();
     let certKey = 'ministry';
     if (rawType.includes('bapt') || rawType.includes('ጥምቀት') || rawType.includes('cuu')) certKey = 'baptism';
@@ -287,7 +286,6 @@ function attachUpgradeRoutes(app, ctx = {}) {
     const date = escHtml(req.query.date || L(lang, nowEth.ethDateShort, nowEth.ethDateEnShort, nowEth.ethDateSidShort));
     const certNo = escHtml(req.query.certno || `YMEC-${certKey.slice(0, 3).toUpperCase()}-${nowEth.ethYear || 2019}-${String((name.length * 137 + 421) % 8999 + 1000)}`);
 
-    // Optional Chairperson Digital Signature & Seal from Feature #5 (if uploaded)
     let sealInfo = { signature_file: '', seal_file: '', chair_name: L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo'), apply_to_docs: false };
     try {
       if (ctx.getChairSettings) {
@@ -301,12 +299,13 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
     const CERT_CONFIG = {
       ministry: {
+        defBg: 'bg2', defStyle: 'st1', defBorder: 'bd2', defShape: 'sh2',
         badge: L(lang, '★ የታማኝ አገልግሎት ክብር ሽልማት ★', '★ AWARD OF FAITHFUL MINISTRY ★', '★ AMMANAMINO SOQQANSHO GALATA ★'),
-        title: L(lang, 'የአገልግሎት ምስጋና የምስክር ወረቀት', 'CERTIFICATE OF MINISTRY APPRECIATION', 'SOQQANSHOTE GALATU SARTIFikeete'),
+        title: L(lang, 'የአገልግሎት ምስጋና የምስክር ወረቀት', 'CERTIFICATE OF MINISTRY APPRECIATION', 'SOQQANSHOTE GALATU SARTIFIKEETE'),
         intro: L(lang, 'ይህ የክብርና የምስጋና የምስክር ወረቀት በታላቅ አክብሮት የሚበረከተው ለተከበሩ', 'This Certificate of Honor and Deep Appreciation is Proudly Presented to', 'Kuni ayirrinnyunna galatu naqaashi woraqati lowo ayirrinyiinni uyinoonnihu'),
         body1: L(lang,
           'በኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን ውስጥ በፍጹም ታማኝነት፣ በትጋት፣ በትሕትና እና በክርስቶስ ፍቅር ተሞልተው ላበረከቱት ድንቅ መንፈሳዊ አገልግሎት፣ ለቤተክርስቲያኒቱ ዕድገትና ለቅዱሳን መታነጽ ላሳዩት አርአያነት ያለው ጽናት በቤተክርስቲያኒቱ አመራርና ጉባኤ ስም ከልብ እናመሰግናለን።',
-          'In heartfelt recognition and deep gratitude for your steadfast faithfulness, sacrificial dedication, humility, and Christ-like love shown in building up the Body of Christ at Ethiopia Misgana Evangelical Church — Yaye Local Church. Your exemplary service continues to inspire the congregation and advance the Kingdom of God.',
+          'In heartfelt recognition and deep gratitude for your steadfast faithfulness, sacrificial dedication, humility, and Christ-like love shown in building up the Body of Christ at Ethiopia Misgana Evangelical Church — Yaye Local Church. Your exemplary service continues to inspire the congregation.',
           'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya giddo wo\'ma ammanammatenni, diinaggaawimmatenninna Kiristoosi baxillinni assinohu maala\'lisanno ayyaanaamittete soqqanshora, beetete kiristaanete lophoranna amma\'naanote kaajjishshora uyinoonni.'
         ),
         body2: L(lang,
@@ -329,11 +328,12 @@ function attachUpgradeRoutes(app, ctx = {}) {
         icon: '🏆'
       },
       baptism: {
+        defBg: 'bg3', defStyle: 'st2', defBorder: 'bd1', defShape: 'sh4',
         badge: L(lang, '✦ በውኃና በመንፈስ የተወለደ የቃል ኪዳን ምስክር ✦', '✦ SACRED COVENANT OF HOLY WATER BAPTISM ✦', '✦ QULLAAWU CUU\'MATE QAALI NAQAASHA ✦'),
-        title: L(lang, 'የቅዱስ ጥምቀት የምስክር ወረቀት', 'CERTIFICATE OF HOLY BAPTISM', 'QULLAAWU CUU\'MATE SARTIFikeete'),
+        title: L(lang, 'የቅዱስ ጥምቀት የምስክር ወረቀት', 'CERTIFICATE OF HOLY BAPTISM', 'QULLAAWU CUU\'MATE SARTIFIKEETE'),
         intro: L(lang, 'ይህ የቅዱስ ጥምቀት የምስክር ወረቀት በጌታችን በኢየሱስ ክርስቶስ አምነው የዳኑትን', 'This Sacred Certificate of Holy Baptism Solemnly Certifies That', 'Kuni Qullaawu Cuu\'mate Naqaashi Woraqati Mootichu Yesuusi Kiristoosi ammane gatino'),
         body1: L(lang,
-          'ጌታችንና መድኃኒታችን ኢየሱስ ክርስቶስን የግል አዳኛቸው አድርገው በመቀበልና በምዕመናን ጉባኤ ፊት እምነታቸውን በግልጽ በመመስከር፣ የጌታን ቅዱስ ትእዛዝ በመፈጸም በአብ፣ በወልድ እና በመንፈስ ቅዱስ ስም በውኃ መጠመቃቸውንና ወደ ቅዱሳን ህብረት መቀላቀላቸውን የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን በደስታ ታረጋግጣለች።',
+          'ጌታችንና መድኃኒታችን ኢየሱስ ክርስቶስን የግል አዳኛቸው አድርገው በመቀበልና በምዕመናን ጉባኤ ፊት እምነታቸውን በግልጽ በመመስከር፣ የጌታን ቅዱስ ትእዛዝ በመፈጸም በአብ፣ በወልድ እና በመንፈስ ቅዱስ ስም በውኃ መጠመቃቸውንና ወደ ቅዱሳን ህብረት መቀላቀላቸውን የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ በደስታ ታረጋግጣለች።',
           'Having publicly confessed Jesus Christ as personal Lord and Savior and in joyful obedience to His Great Commission, was solemnly baptized in water in the Name of the Father, and of the Son, and of the Holy Spirit before the witnesses and congregation of Ethiopia Misgana Evangelical Church — Yaye Local Church.',
           'Mootichanna Gatisaanchu Yesuusi Kiristoosi uminsa gatisaancho asse adhe, amma\'naanote gubae albaanni ammanasi xawise naqaashshe, Mootichu hajajora hajajame Anni, Beettunna Qullaawu Ayyaani su\'minni wayinni cuu\'maminota Yaye Axxibiya Beetete Kiristaane hagiirrunni buuxissanno.'
         ),
@@ -357,8 +357,9 @@ function attachUpgradeRoutes(app, ctx = {}) {
         icon: '🕊️'
       },
       marriage: {
+        defBg: 'bg4', defStyle: 'st3', defBorder: 'bd5', defShape: 'sh3',
         badge: L(lang, '✦ በእግዚአብሔር ፊት የጸና የቅዱስ ጋብቻ ቃል ኪዳን ✦', '✦ SACRED COVENANT OF HOLY MATRIMONY ✦', '✦ MAGANU ALBAANNI KAAJJINO ADHAMATE QAALE ✦'),
-        title: L(lang, 'የቅዱስ ጋብቻ የምስክር ወረቀት', 'CERTIFICATE OF HOLY MATRIMONY', 'QULLAAWU ADHAMATE SARTIFikeete'),
+        title: L(lang, 'የቅዱስ ጋብቻ የምስክር ወረቀት', 'CERTIFICATE OF HOLY MATRIMONY', 'QULLAAWU ADHAMATE SARTIFIKEETE'),
         intro: L(lang, 'ይህ የቅዱስ ጋብቻ የምስክር ወረቀት በሕያው እግዚአብሔርና በምስክሮች ፊት አንድ ሥጋ የሆኑትን', 'This Sacred Certificate of Holy Matrimony Solemnly Certifies That', 'Kuni Qullaawu Adhamate Naqaashi Woraqati Maganunna naqaashu albaanni mittu maala ikkino'),
         body1: L(lang,
           'በኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን በቅዱስ መጽሐፍ ሥርዓት መሠረት በእግዚአብሔር፣ በቤተክርስቲያን አመራር እና በተሰበሰበው ጉባኤ ፊት በፍቅር፣ በታማኝነትና በመከባበር ዕድሜ ልክ አብረው ለመኖር የቅዱስ ጋብቻ ቃል ኪዳን መፈጸማቸውንና ጋብቻቸው በጸሎት መባረኩን ቤተክርስቲያኒቱ በይፋ ታረጋግጣለች።',
@@ -396,418 +397,589 @@ function attachUpgradeRoutes(app, ctx = {}) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${cfg.title} — ${name}</title>
   <style>
-    .cert-studio-panel {
-      max-width: 920px; margin: 0 auto 18px;
-      background: rgba(11, 25, 44, 0.92); color: #fff;
-      border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 18px;
-      padding: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    /* ================ STUDIO CONTROL PANEL (NEVER PRINTED) ================ */
+    .cert-studio {
+      max-width: 1122px; margin: 0 auto 14px;
+      background: rgba(11, 25, 44, 0.94); color: #fff;
+      border: 1.5px solid rgba(212, 175, 55, 0.6); border-radius: 18px;
+      padding: 14px 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
     }
-    .cert-type-tabs {
+    .cert-tabs {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 10px; margin-bottom: 14px;
+      gap: 8px; margin-bottom: 12px;
     }
     .cert-tab {
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 11px 14px; border-radius: 14px; text-decoration: none !important;
-      font-weight: 800; font-size: 0.86rem; color: #fff !important;
-      border: 1.5px solid rgba(255,255,255,0.28); opacity: 0.82;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 12px; border-radius: 12px; text-decoration: none !important;
+      font-weight: 800; font-size: 0.84rem; color: #fff !important;
+      border: 1.5px solid rgba(255,255,255,0.28); opacity: 0.8;
     }
-    .cert-tab:hover, .cert-tab.active { opacity: 1; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
-    .cert-tab-min { background: linear-gradient(135deg, #0b192c, #1e3a8a, #b45309); }
-    .cert-tab-bap { background: linear-gradient(135deg, #0c4a6e, #0284c7, #06b6d4); }
-    .cert-tab-mar { background: linear-gradient(135deg, #7f1d1d, #be123c, #d97706); }
-    .cert-tab.active { border: 2px solid #fef08a; }
+    .cert-tab.active, .cert-tab:hover { opacity: 1; border: 2px solid #fef08a; transform: translateY(-1px); }
+    .ct-min { background: linear-gradient(135deg, #0b192c, #1e3a8a, #b45309); }
+    .ct-bap { background: linear-gradient(135deg, #0c4a6e, #0284c7, #06b6d4); }
+    .ct-mar { background: linear-gradient(135deg, #7f1d1d, #be123c, #d97706); }
 
-    .cert-form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-      gap: 8px; margin-bottom: 10px;
+    .cert-edit-tip {
+      background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.5);
+      color: #fef08a; border-radius: 10px; padding: 7px 12px; font-size: 0.8rem; font-weight: 700;
+      margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
-    .cert-form-grid input, .cert-form-grid select {
-      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
-      font-size: 0.86rem; box-sizing: border-box; margin: 0;
+
+    .cert-picker-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px; margin-bottom: 12px;
     }
-    .cert-actions {
-      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px;
+    .cert-picker-box {
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px; padding: 9px 10px;
     }
+    .cert-picker-lbl {
+      font-size: 0.72rem; font-weight: 800; color: #fde68a; text-transform: uppercase;
+      letter-spacing: 0.4px; margin-bottom: 6px;
+    }
+    .cert-opt-row { display: flex; gap: 5px; flex-wrap: wrap; }
+    .cert-opt-btn {
+      padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .cert-opt-btn.active {
+      background: #f59e0b; color: #0b192c; border-color: #fef08a; font-weight: 900;
+      box-shadow: 0 0 10px rgba(245,158,11,0.5);
+    }
+
+    .cert-quick-inputs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 7px; margin-bottom: 10px;
+    }
+    .cert-quick-inputs input {
+      width: 100%; padding: 7px 10px; border-radius: 9px; border: 1px solid #cbd5e1;
+      font-size: 0.82rem; margin: 0; box-sizing: border-box;
+    }
+    .cert-toggles {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      font-size: 0.78rem; padding: 8px 10px; background: rgba(255,255,255,0.06);
+      border-radius: 10px; margin-bottom: 10px;
+    }
+    .cert-toggles label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 700; }
+    .cert-toggles input[type="checkbox"] { width: auto; margin: 0; }
+    .cert-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .cert-btn {
-      border: none; border-radius: 999px; padding: 10px 18px; font-weight: 800;
-      font-size: 0.84rem; cursor: pointer; color: #fff; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 8px 18px rgba(0,0,0,0.24);
+      border: none; border-radius: 999px; padding: 9px 16px; font-weight: 800; font-size: 0.82rem;
+      cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.24); text-decoration: none;
     }
 
-    /* ================= BASE CERTIFICATE STAGE ================= */
-    .cert-canvas {
-      max-width: 920px; margin: 0 auto 24px; position: relative; overflow: hidden;
-      padding: 36px 38px 30px; box-sizing: border-box; text-align: center;
-      box-shadow: 0 24px 58px rgba(7, 15, 35, 0.42);
+    /* ================ STRICT 1-PAGE A4 LANDSCAPE VIEWPORT ================ */
+    .cert-stage-outer {
+      width: 100%; display: flex; justify-content: center; align-items: flex-start;
+      overflow: hidden; margin: 0 auto 20px;
+    }
+    /* Exact A4 Landscape aspect ratio: 1122px x 794px (297mm x 210mm @ 96dpi) */
+    #yaye-cert-canvas {
+      width: 1122px; height: 794px; min-width: 1122px; min-height: 794px;
+      max-width: 1122px; max-height: 794px;
+      position: relative; overflow: hidden; box-sizing: border-box;
+      padding: 24px 28px; text-align: center;
+      transform-origin: top center;
+      box-shadow: 0 24px 58px rgba(7, 15, 35, 0.45);
       font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', Georgia, serif;
+      --c-pri: #1e3a8a; --c-sec: #b45309; --c-acc: #d4af37;
+      --c-head-grad: linear-gradient(115deg, #07142b 0%, #1e3a8a 58%, #92400e 100%);
+      --c-verse-grad: linear-gradient(135deg, #0b192c, #1e3a8a);
+      --c-soft: rgba(254, 243, 199, 0.72);
+      --c-text: #0f172a;
+      --c-medal: conic-gradient(from 0deg, #92400e, #fef08a, #d97706, #fde047, #92400e);
+      --c-medal-txt: #07142b;
+      --c-font-scale: 1;
     }
+
+    /* Inline editable visual feedback (screen only!) */
+    #yaye-cert-canvas [contenteditable="true"] {
+      outline: 1px dashed transparent; border-radius: 6px; transition: outline-color 0.15s, background 0.15s;
+      cursor: text;
+    }
+    #yaye-cert-canvas [contenteditable="true"]:hover {
+      outline-color: rgba(37, 99, 235, 0.55); background: rgba(254, 249, 195, 0.25);
+    }
+    #yaye-cert-canvas [contenteditable="true"]:focus {
+      outline: 2px solid #2563eb; background: rgba(255, 255, 255, 0.92); color: #0f172a;
+    }
+    #yaye-cert-canvas.exporting [contenteditable="true"] {
+      outline: none !important; background: transparent !important;
+    }
+
+    /* ================ 5 BACKGROUNDS (data-bg) ================ */
+    #yaye-cert-canvas[data-bg="bg1"] { background: #ffffff; }
+    #yaye-cert-canvas[data-bg="bg2"] {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(250, 204, 21, 0.2), transparent 44%),
+        radial-gradient(circle at 88% 86%, rgba(180, 83, 9, 0.14), transparent 46%),
+        linear-gradient(145deg, #fffef9 0%, #fffbeb 54%, #fef3c7 100%);
+    }
+    #yaye-cert-canvas[data-bg="bg3"] {
+      background:
+        radial-gradient(circle at 50% 6%, rgba(56, 189, 248, 0.24), transparent 50%),
+        radial-gradient(circle at 86% 90%, rgba(14, 165, 233, 0.18), transparent 46%),
+        linear-gradient(160deg, #f0f9ff 0%, #ffffff 50%, #e0f2fe 100%);
+    }
+    #yaye-cert-canvas[data-bg="bg4"] {
+      background:
+        radial-gradient(circle at 14% 14%, rgba(244, 63, 94, 0.16), transparent 44%),
+        radial-gradient(circle at 86% 86%, rgba(251, 191, 36, 0.2), transparent 46%),
+        linear-gradient(145deg, #fff5f7 0%, #ffffff 50%, #fef3c7 100%);
+    }
+    #yaye-cert-canvas[data-bg="bg5"] {
+      background:
+        radial-gradient(circle at 14% 16%, rgba(16, 185, 129, 0.18), transparent 46%),
+        radial-gradient(circle at 86% 84%, rgba(212, 175, 55, 0.18), transparent 46%),
+        linear-gradient(145deg, #f0fdf4 0%, #ffffff 52%, #dcfce7 100%);
+    }
+
+    /* ================ 5 COLOR STYLES (data-style) ================ */
+    #yaye-cert-canvas[data-style="st1"] {
+      --c-pri: #1e3a8a; --c-sec: #b45309; --c-acc: #d4af37;
+      --c-head-grad: linear-gradient(115deg, #07142b 0%, #1e3a8a 58%, #92400e 100%);
+      --c-verse-grad: linear-gradient(135deg, #0b192c, #1e3a8a);
+      --c-soft: rgba(254, 243, 199, 0.72); --c-text: #0b192c;
+      --c-medal: conic-gradient(from 0deg, #92400e, #fef08a, #d97706, #fde047, #92400e); --c-medal-txt: #07142b;
+    }
+    #yaye-cert-canvas[data-style="st2"] {
+      --c-pri: #0369a1; --c-sec: #0284c7; --c-acc: #38bdf8;
+      --c-head-grad: linear-gradient(125deg, #0c4a6e 0%, #0284c7 58%, #06b6d4 100%);
+      --c-verse-grad: linear-gradient(135deg, #0c4a6e, #0284c7);
+      --c-soft: rgba(224, 242, 254, 0.78); --c-text: #082f49;
+      --c-medal: radial-gradient(circle, #e0f2fe 0%, #38bdf8 62%, #0369a1 100%); --c-medal-txt: #082f49;
+    }
+    #yaye-cert-canvas[data-style="st3"] {
+      --c-pri: #9f1239; --c-sec: #b45309; --c-acc: #f43f5e;
+      --c-head-grad: linear-gradient(125deg, #7f1d1d 0%, #be123c 55%, #b45309 100%);
+      --c-verse-grad: linear-gradient(135deg, #881337, #be123c, #b45309);
+      --c-soft: rgba(255, 228, 230, 0.76); --c-text: #4c0519;
+      --c-medal: conic-gradient(from 0deg, #9f1239, #fde68a, #e11d48, #fbbf24, #9f1239); --c-medal-txt: #ffffff;
+    }
+    #yaye-cert-canvas[data-style="st4"] {
+      --c-pri: #065f46; --c-sec: #b45309; --c-acc: #10b981;
+      --c-head-grad: linear-gradient(120deg, #052e16 0%, #047857 58%, #b45309 100%);
+      --c-verse-grad: linear-gradient(135deg, #064e3b, #047857);
+      --c-soft: rgba(209, 250, 229, 0.78); --c-text: #052e16;
+      --c-medal: conic-gradient(from 0deg, #064e3b, #fef08a, #10b981, #fbbf24, #064e3b); --c-medal-txt: #052e16;
+    }
+    #yaye-cert-canvas[data-style="st5"] {
+      --c-pri: #581c87; --c-sec: #b45309; --c-acc: #a855f7;
+      --c-head-grad: linear-gradient(120deg, #3b0764 0%, #6d28d9 56%, #b45309 100%);
+      --c-verse-grad: linear-gradient(135deg, #3b0764, #7e22ce);
+      --c-soft: rgba(243, 232, 255, 0.8); --c-text: #3b0764;
+      --c-medal: conic-gradient(from 0deg, #581c87, #fde68a, #9333ea, #f59e0b, #581c87); --c-medal-txt: #ffffff;
+    }
+
+    /* ================ 5 BORDERS (data-border) ================ */
     .cert-inner {
-      position: relative; z-index: 3; padding: 28px 26px 22px; box-sizing: border-box;
+      position: relative; z-index: 3; width: 100%; height: 100%;
+      box-sizing: border-box; padding: 16px 26px 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: rgba(255, 255, 255, 0.78);
     }
-    .cert-watermark {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 260px; height: 260px; opacity: 0.055; pointer-events: none; z-index: 1;
-      border-radius: 50%; object-fit: cover;
-    }
-    .cert-svg-deco {
-      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
-    }
-    .cert-eth-strip {
-      position: absolute; top: 0; left: 0; right: 0; height: 7px; display: flex; z-index: 5;
-    }
+    #yaye-cert-canvas[data-border="bd1"] { border: 9px double var(--c-sec); }
+    #yaye-cert-canvas[data-border="bd1"] .cert-inner { border: 2px solid var(--c-acc); }
+
+    #yaye-cert-canvas[data-border="bd2"] { border: 10px solid var(--c-pri); outline: 3px solid var(--c-acc); outline-offset: -14px; }
+    #yaye-cert-canvas[data-border="bd2"] .cert-inner { border: 3px double var(--c-acc); }
+
+    #yaye-cert-canvas[data-border="bd3"] { border: 7px solid var(--c-pri); }
+    #yaye-cert-canvas[data-border="bd3"] .cert-inner { border: 1.5px solid var(--c-pri); box-shadow: inset 0 0 0 4px rgba(212,175,55,0.22); }
+
+    #yaye-cert-canvas[data-border="bd4"] { border: 9px solid transparent; border-image: linear-gradient(90deg, #15803d 0%, #15803d 33%, #facc15 33%, #facc15 66%, #dc2626 66%, #dc2626 100%) 1; }
+    #yaye-cert-canvas[data-border="bd4"] .cert-inner { border: 2.5px double var(--c-pri); }
+
+    #yaye-cert-canvas[data-border="bd5"] { border: 6px ridge var(--c-acc); }
+    #yaye-cert-canvas[data-border="bd5"] .cert-inner { border: 2px dashed var(--c-pri); outline: 2px solid var(--c-acc); outline-offset: 4px; }
+
+    /* ================ 5 SHAPES (data-shape) ================ */
+    #yaye-cert-canvas[data-shape="sh1"], #yaye-cert-canvas[data-shape="sh1"] .cert-inner { border-radius: 4px; }
+    #yaye-cert-canvas[data-shape="sh2"] { border-radius: 36px 8px 36px 8px; }
+    #yaye-cert-canvas[data-shape="sh2"] .cert-inner { border-radius: 24px 4px 24px 4px; }
+    #yaye-cert-canvas[data-shape="sh3"] { border-radius: 28px; }
+    #yaye-cert-canvas[data-shape="sh3"] .cert-inner { border-radius: 18px; }
+    #yaye-cert-canvas[data-shape="sh4"] { border-radius: 56px 56px 12px 12px; }
+    #yaye-cert-canvas[data-shape="sh4"] .cert-inner { border-radius: 42px 42px 8px 8px; }
+    #yaye-cert-canvas[data-shape="sh5"] { clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 28px), calc(100% - 28px) 100%, 28px 100%, 0 calc(100% - 28px), 0 28px); border-radius: 0; }
+    #yaye-cert-canvas[data-shape="sh5"] .cert-inner { clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px); border-radius: 0; }
+
+    /* ================ INNER ELEMENTS (COMPACT FOR 1 EXACT A4 LANDSCAPE PAGE) ================ */
+    .cert-eth-strip { position: absolute; top: 0; left: 0; right: 0; height: 6px; display: flex; z-index: 6; }
     .cert-eth-strip span:nth-child(1) { flex: 1; background: #15803d; }
     .cert-eth-strip span:nth-child(2) { flex: 1; background: #facc15; }
     .cert-eth-strip span:nth-child(3) { flex: 1; background: #dc2626; }
+    .cert-watermark { position: absolute; top: 52%; left: 50%; transform: translate(-50%,-50%); width: 250px; height: 250px; opacity: 0.05; pointer-events: none; z-index: 1; border-radius: 50%; object-fit: cover; }
 
-    /* =====================================================================
-       STYLE 1: MINISTRY APPRECIATION — ROYAL NAVY & 24K GOLD PARCHMENT
-       Shape: Sculpted Imperial Bevel (28px 8px 28px 8px) + Royal Header Crest
-       ===================================================================== */
-    .cert-style-ministry {
-      background:
-        radial-gradient(circle at 12% 14%, rgba(250, 204, 21, 0.22), transparent 42%),
-        radial-gradient(circle at 88% 86%, rgba(30, 58, 138, 0.16), transparent 44%),
-        repeating-linear-gradient(45deg, rgba(180, 83, 9, 0.03) 0, rgba(180, 83, 9, 0.03) 1px, transparent 1px, transparent 16px),
-        linear-gradient(145deg, #fffef9 0%, #fffbeb 54%, #fef3c7 100%);
-      border: 8px double #b45309;
-      border-radius: 28px 8px 28px 8px;
-      color: #0f172a;
+    .cert-top-banner {
+      background: var(--c-head-grad); color: #fff; padding: 10px 18px; border-radius: 14px;
+      border: 2px solid var(--c-acc); display: flex; align-items: center; justify-content: space-between; gap: 14px;
     }
-    .cert-style-ministry .cert-inner {
-      border: 2px solid #d4af37;
-      border-radius: 20px 4px 20px 4px;
-      background: rgba(255, 255, 255, 0.72);
-    }
-    .cert-style-ministry .cert-top-banner {
-      background: linear-gradient(115deg, #07142b 0%, #1e3a8a 58%, #92400e 100%);
-      color: #ffffff; padding: 14px 20px; border-radius: 16px 4px 16px 4px;
-      border: 2px solid #d4af37; margin-bottom: 16px;
-    }
-    .cert-style-ministry .cert-badge-pill {
-      background: linear-gradient(135deg, #b45309, #fbbf24, #d97706);
-      color: #07142b; border: 1.5px solid #fef08a;
-    }
-    .cert-style-ministry .cert-title { color: #1e3a8a; }
-    .cert-style-ministry .cert-recipient { color: #07142b; border-bottom: 3px double #d4af37; }
-    .cert-style-ministry .cert-verse-box {
-      background: linear-gradient(135deg, #0b192c, #1e3a8a);
-      color: #fef9c3; border: 2px solid #d4af37; border-radius: 16px 4px 16px 4px;
-    }
-    .cert-style-ministry .cert-verse2-box {
-      background: rgba(254, 243, 199, 0.72); color: #78350f; border-left: 4px solid #b45309;
-    }
-    .cert-style-ministry .cert-medal {
-      background: conic-gradient(from 0deg, #92400e, #fef08a, #d97706, #fde047, #92400e);
-      color: #07142b; border: 3px double #78350f;
-    }
-
-    /* =====================================================================
-       STYLE 2: HOLY BAPTISM — CELESTIAL LIVING-WATER SANCTUARY ARCH
-       Shape: Cathedral Sanctuary Arch (48px 48px 18px 18px) + Flowing Waves
-       ===================================================================== */
-    .cert-style-baptism {
-      background:
-        radial-gradient(circle at 50% 6%, rgba(56, 189, 248, 0.28), transparent 50%),
-        radial-gradient(circle at 86% 90%, rgba(14, 165, 233, 0.22), transparent 46%),
-        linear-gradient(165deg, #f0f9ff 0%, #ffffff 52%, #e0f2fe 100%);
-      border: 8px solid #0369a1;
-      border-radius: 48px 48px 18px 18px;
-      color: #0c4a6e;
-    }
-    .cert-style-baptism .cert-inner {
-      border: 2px solid #38bdf8;
-      border-radius: 38px 38px 12px 12px;
-      background: rgba(255, 255, 255, 0.8);
-    }
-    .cert-style-baptism .cert-top-banner {
-      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #06b6d4 100%);
-      color: #ffffff; padding: 15px 20px; border-radius: 32px 32px 12px 12px;
-      border: 2px solid #bae6fd; margin-bottom: 16px;
-    }
-    .cert-style-baptism .cert-badge-pill {
-      background: linear-gradient(135deg, #e0f2fe, #ffffff);
-      color: #0369a1; border: 1.5px solid #38bdf8;
-    }
-    .cert-style-baptism .cert-title { color: #0369a1; }
-    .cert-style-baptism .cert-recipient { color: #0c4a6e; border-bottom: 3px solid #0284c7; }
-    .cert-style-baptism .cert-verse-box {
-      background: linear-gradient(135deg, #0c4a6e, #0284c7);
-      color: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 26px 26px 10px 10px;
-    }
-    .cert-style-baptism .cert-verse2-box {
-      background: rgba(224, 242, 254, 0.78); color: #0c4a6e; border-left: 4px solid #0284c7;
-    }
-    .cert-style-baptism .cert-medal {
-      background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 65%, #0369a1 100%);
-      color: #082f49; border: 3px double #0369a1;
-    }
-
-    /* =====================================================================
-       STYLE 3: HOLY MARRIAGE — ROYAL BURGUNDY, CHAMPAGNE & ROSE-GOLD COVENANT
-       Shape: Romantic Pillowed Frame (34px 12px 34px 12px) + Rose-Gold Accent
-       ===================================================================== */
-    .cert-style-marriage {
-      background:
-        radial-gradient(circle at 14% 12%, rgba(244, 63, 94, 0.2), transparent 44%),
-        radial-gradient(circle at 86% 88%, rgba(251, 191, 36, 0.24), transparent 46%),
-        linear-gradient(150deg, #fff5f7 0%, #ffffff 48%, #fef2f2 100%);
-      border: 8px double #9f1239;
-      border-radius: 34px 12px 34px 12px;
-      color: #4c0519;
-    }
-    .cert-style-marriage .cert-inner {
-      border: 2px solid #f43f5e;
-      outline: 2px solid #fbbf24;
-      outline-offset: -8px;
-      border-radius: 24px 8px 24px 8px;
-      background: rgba(255, 253, 253, 0.84);
-    }
-    .cert-style-marriage .cert-top-banner {
-      background: linear-gradient(125deg, #7f1d1d 0%, #be123c 52%, #b45309 100%);
-      color: #ffffff; padding: 15px 20px; border-radius: 20px 6px 20px 6px;
-      border: 2px solid #fde68a; margin-bottom: 16px;
-    }
-    .cert-style-marriage .cert-badge-pill {
-      background: linear-gradient(135deg, #ffe4e6, #fef3c7);
-      color: #881337; border: 1.5px solid #f59e0b;
-    }
-    .cert-style-marriage .cert-title { color: #9f1239; }
-    .cert-style-marriage .cert-recipient { color: #4c0519; border-bottom: 3px double #be123c; }
-    .cert-style-marriage .cert-verse-box {
-      background: linear-gradient(135deg, #881337, #be123c, #b45309);
-      color: #fffbeb; border: 2px solid #fde68a; border-radius: 22px 6px 22px 6px;
-    }
-    .cert-style-marriage .cert-verse2-box {
-      background: rgba(255, 228, 230, 0.72); color: #881337; border-left: 4px solid #be123c;
-    }
-    .cert-style-marriage .cert-medal {
-      background: conic-gradient(from 0deg, #9f1239, #fde68a, #e11d48, #fbbf24, #9f1239);
-      color: #ffffff; border: 3px double #fde68a; text-shadow: 0 1px 3px rgba(0,0,0,0.45);
-    }
-
-    /* Shared Typography & Elements inside Certificate */
-    .cert-org-row {
-      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
-    }
-    .cert-org-logo {
-      width: 64px !important; height: 64px !important; max-width: 64px !important; max-height: 64px !important;
-      border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid #fef08a; flex-shrink: 0;
-    }
+    .cert-org-left { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .cert-org-logo { width: 56px !important; height: 56px !important; max-width: 56px !important; max-height: 56px !important; border-radius: 50%; object-fit: cover; background: #fff; border: 2.5px solid #fef08a; flex-shrink: 0; }
     .cert-badge-pill {
-      display: inline-block; padding: 5px 16px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.8px; margin-bottom: 8px;
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, #fef3c7, #fde047); color: #0b192c;
+      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.5px; border: 1.5px solid #fff; white-space: nowrap;
     }
-    .cert-title {
-      font-size: 1.75rem; font-weight: 900; margin: 4px 0 10px; letter-spacing: 0.3px;
-    }
-    .cert-intro {
-      font-size: 0.96rem; margin: 4px 0 8px; color: #334155; font-weight: 600;
-    }
+
+    .cert-title { font-size: calc(1.72rem * var(--c-font-scale)); font-weight: 900; color: var(--c-pri); margin: 4px 0 2px; line-height: 1.2; }
+    .cert-intro { font-size: calc(0.9rem * var(--c-font-scale)); color: #334155; font-weight: 700; margin: 0; }
     .cert-recipient {
-      display: inline-block; font-size: 1.9rem; font-weight: 900; padding: 4px 32px 6px;
-      margin: 2px 0 6px; line-height: 1.25;
+      display: inline-block; font-size: calc(1.95rem * var(--c-font-scale)); font-weight: 900;
+      color: var(--c-text); border-bottom: 3px double var(--c-sec); padding: 2px 34px 4px; line-height: 1.2; margin: 2px 0;
     }
-    .cert-sub-pill {
-      font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 14px;
-    }
-    .cert-body-p {
-      max-width: 720px; margin: 0 auto 10px; font-size: 0.96rem; line-height: 1.75; color: #1e293b;
-    }
-    .cert-blessing-p {
-      max-width: 680px; margin: 0 auto 16px; font-size: 0.9rem; line-height: 1.65; color: #334155; font-style: italic; font-weight: 600;
+    .cert-sub { font-size: calc(0.86rem * var(--c-font-scale)); font-weight: 700; color: var(--c-sec); margin: 2px 0 6px; }
+    .cert-body1 { max-width: 940px; margin: 0 auto 5px; font-size: calc(0.88rem * var(--c-font-scale)); line-height: 1.52; color: #1e293b; }
+    .cert-body2 { max-width: 880px; margin: 0 auto 8px; font-size: calc(0.82rem * var(--c-font-scale)); line-height: 1.45; color: #334155; font-style: italic; font-weight: 600; }
+
+    .cert-verses-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; max-width: 980px; width: 100%; margin: 0 auto 8px;
     }
     .cert-verse-box {
-      max-width: 730px; margin: 0 auto 10px; padding: 14px 20px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+      background: var(--c-verse-grad); color: #fef9c3; border: 1.5px solid var(--c-acc);
+      border-radius: 12px; padding: 9px 14px; text-align: center;
+      display: flex; flex-direction: column; justify-content: center;
     }
-    .cert-verse-text { font-size: 1rem; font-weight: 700; line-height: 1.6; }
-    .cert-verse-ref { font-size: 0.84rem; font-weight: 800; color: #fef08a; margin-top: 5px; }
+    .cert-verse-text { font-size: calc(0.84rem * var(--c-font-scale)); font-weight: 700; line-height: 1.42; }
+    .cert-verse-ref { font-size: calc(0.75rem * var(--c-font-scale)); font-weight: 800; color: #fde047; margin-top: 3px; }
     .cert-verse2-box {
-      max-width: 730px; margin: 0 auto 16px; padding: 10px 16px; border-radius: 10px;
-      font-size: 0.82rem; line-height: 1.55; text-align: left; font-weight: 600;
+      background: var(--c-soft); color: var(--c-text); border-left: 4px solid var(--c-pri);
+      border-radius: 10px; padding: 9px 12px; font-size: calc(0.76rem * var(--c-font-scale));
+      line-height: 1.42; text-align: left; font-weight: 600; display: flex; align-items: center;
     }
+
     .cert-meta-bar {
-      display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;
-      font-size: 0.82rem; color: #334155; margin-bottom: 18px;
-      padding: 8px 14px; background: rgba(241, 245, 249, 0.8); border-radius: 12px;
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 18px;
+      font-size: 0.78rem; color: #1e293b; padding: 5px 14px;
+      background: rgba(241, 245, 249, 0.85); border-radius: 999px; margin: 0 auto 8px;
     }
+
     .cert-footer-row {
-      display: flex; justify-content: space-between; align-items: flex-end;
-      flex-wrap: wrap; gap: 16px; padding-top: 14px; border-top: 1.5px dashed #cbd5e1;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+      padding-top: 8px; border-top: 1.5px dashed #cbd5e1;
     }
-    .cert-sig-col { flex: 1; min-width: 150px; text-align: center; font-size: 0.82rem; }
+    .cert-sig-col { flex: 1; text-align: center; font-size: 0.78rem; }
+    .cert-sig-line { border-top: 1.5px solid #334155; padding-top: 3px; font-weight: 800; color: var(--c-text); max-width: 220px; margin: 0 auto; }
+    .cert-center-seal { display: flex; align-items: center; justify-content: center; gap: 12px; }
     .cert-medal {
-      width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center;
-      justify-content: center; flex-direction: column; font-size: 0.58rem; font-weight: 900;
-      letter-spacing: 0.4px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); flex-shrink: 0;
+      width: 78px; height: 78px; border-radius: 50%; background: var(--c-medal); color: var(--c-medal-txt);
+      border: 3px double var(--c-sec); display: flex; align-items: center; justify-content: center;
+      flex-direction: column; font-size: 0.52rem; font-weight: 900; line-height: 1.15;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2); flex-shrink: 0;
     }
     .cert-qr-wrap {
-      display: flex; align-items: center; gap: 8px; background: #fff; padding: 5px 8px;
-      border-radius: 10px; border: 1.5px solid #cbd5e1; text-align: left; font-size: 0.66rem; color: #475569;
+      display: flex; align-items: center; gap: 7px; background: #fff; padding: 4px 8px;
+      border-radius: 9px; border: 1.5px solid var(--c-pri); text-align: left; font-size: 0.62rem; color: #334155;
     }
-    .cert-qr-wrap img { width: 58px; height: 58px; display: block; }
+    .cert-qr-wrap img { width: 52px; height: 52px; display: block; }
 
-    @media (max-width: 600px) {
-      .cert-canvas { padding: 16px 12px; }
-      .cert-inner { padding: 16px 12px; }
-      .cert-title { font-size: 1.28rem; }
-      .cert-recipient { font-size: 1.38rem; padding: 4px 14px; }
-      .cert-body-p { font-size: 0.86rem; }
-    }
+    /* ================ STRICT 1-PAGE A4 LANDSCAPE PRINT LOCK ================ */
     @media print {
-      @page { size: A4 landscape; margin: 8mm; }
-      html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
-      .no-print, .cert-studio-panel, .yaye-lang-bar, .yaye-mobile-nav, .yaye-ambient-bg { display: none !important; }
-      .cert-canvas { max-width: 100% !important; margin: 0 !important; box-shadow: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: A4 landscape; margin: 0 !important; }
+      html, body {
+        width: 297mm !important; height: 210mm !important;
+        margin: 0 !important; padding: 0 !important;
+        background: #fff !important; overflow: hidden !important;
+      }
+      .no-print, .cert-studio, .yaye-lang-bar, .yaye-mobile-nav, .yaye-ambient-bg, #yaye-toast-container { display: none !important; }
+      .cert-stage-outer {
+        width: 297mm !important; height: 210mm !important;
+        margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+        display: block !important;
+      }
+      #yaye-cert-canvas {
+        width: 297mm !important; height: 210mm !important;
+        min-width: 297mm !important; min-height: 210mm !important;
+        max-width: 297mm !important; max-height: 210mm !important;
+        transform: none !important; margin: 0 !important;
+        box-shadow: none !important;
+        page-break-before: avoid !important; page-break-after: avoid !important; break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      #yaye-cert-canvas [contenteditable="true"] { outline: none !important; background: transparent !important; }
     }
   </style>
 </head>
-<body style="padding:16px;">
-  <div style="max-width:920px;margin:0 auto;">${renderLangSwitcherBar(req, lang)}</div>
+<body style="padding:12px;">
+  <div style="max-width:1122px;margin:0 auto;">${renderLangSwitcherBar(req, lang)}</div>
 
-  <!-- INTERACTIVE 3-CERTIFICATE STUDIO CONTROLS -->
-  <div class="cert-studio-panel no-print">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <strong style="font-size:1rem;color:#fef08a;">📜 ${L(lang, 'የያዬ አጥቢያ ባለ3-ዓይነት ዘመናዊ ሰርተፊኬት ስቱዲዮ', 'Yaye Church 3-Style Official Certificate Studio', 'Yaye Axxibiya 3-Gosa Sartifikeete Istudiyo')}</strong>
-      <a href="/secretary?lang=${lang}" style="color:#7dd3fc;font-weight:700;font-size:0.82rem;text-decoration:none;">&larr; ${L(lang, 'ወደ ጸሐፊ ዳሽቦርድ', 'Secretary Dashboard', 'Borreessaanchu')}</a>
+  <!-- ==================== INTERACTIVE STUDIO CONTROLS ==================== -->
+  <div class="cert-studio no-print">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <strong style="font-size:0.98rem;color:#fef08a;">📜 ${L(lang, 'የያዬ አጥቢያ ባለ1-ገጽ Landscape ሰርተፊኬት ስቱዲዮ (ሙሉ Edit + 5×4 ዲዛይኖች)', '1-Page A4 Landscape Editable Certificate Studio (5×4 Designs)', '1-Qoola Landscape Sartifikeete Istudiyo')}</strong>
+      <a href="/secretary?lang=${lang}" style="color:#7dd3fc;font-weight:700;font-size:0.8rem;text-decoration:none;">&larr; ${L(lang, 'ጸሐፊ ዳሽቦርድ', 'Secretary', 'Borreessaanchu')}</a>
     </div>
 
-    <div class="cert-type-tabs">
-      <a href="/certificate?kind=ministry&lang=${lang}" class="cert-tab cert-tab-min ${certKey === 'ministry' ? 'active' : ''}">🏆 ${L(lang, '1. የአገልግሎት ምስጋና', '1. Ministry Appreciation', '1. Soqqanshote Galata')}</a>
-      <a href="/certificate?kind=baptism&lang=${lang}" class="cert-tab cert-tab-bap ${certKey === 'baptism' ? 'active' : ''}">🕊️ ${L(lang, '2. የቅዱስ ጥምቀት ሰርተፊኬት', '2. Holy Baptism', '2. Qullaawu Cuu\'ma')}</a>
-      <a href="/certificate?kind=marriage&lang=${lang}" class="cert-tab cert-tab-mar ${certKey === 'marriage' ? 'active' : ''}">💍 ${L(lang, '3. የቅዱስ ጋብቻ ሰርተፊኬት', '3. Holy Matrimony', '3. Qullaawu Adhama')}</a>
+    <!-- 3 Certificate Presets -->
+    <div class="cert-tabs">
+      <a href="/certificate?kind=ministry&lang=${lang}" class="cert-tab ct-min ${certKey === 'ministry' ? 'active' : ''}">🏆 ${L(lang, '1. የአገልግሎት ምስጋና', '1. Ministry Appreciation', '1. Soqqanshote Galata')}</a>
+      <a href="/certificate?kind=baptism&lang=${lang}" class="cert-tab ct-bap ${certKey === 'baptism' ? 'active' : ''}">🕊️ ${L(lang, '2. የቅዱስ ጥምቀት', '2. Holy Baptism', '2. Qullaawu Cuu\'ma')}</a>
+      <a href="/certificate?kind=marriage&lang=${lang}" class="cert-tab ct-mar ${certKey === 'marriage' ? 'active' : ''}">💍 ${L(lang, '3. የቅዱስ ጋብቻ', '3. Holy Matrimony', '3. Qullaawu Adhama')}</a>
     </div>
 
-    <form method="GET" action="/certificate">
-      <input type="hidden" name="lang" value="${lang}" />
-      <div class="cert-form-grid">
-        <select name="kind">
-          <option value="ministry" ${certKey === 'ministry' ? 'selected' : ''}>🏆 ${L(lang, 'የአገልግሎት ምስጋና (Royal Gold)', 'Ministry Appreciation (Royal Gold)', 'Soqqanshote Galata')}</option>
-          <option value="baptism" ${certKey === 'baptism' ? 'selected' : ''}>🕊️ ${L(lang, 'የቅዱስ ጥምቀት (Sanctuary Blue)', 'Holy Baptism (Sanctuary Blue)', 'Qullaawu Cuu\'ma')}</option>
-          <option value="marriage" ${certKey === 'marriage' ? 'selected' : ''}>💍 ${L(lang, 'የቅዱስ ጋብቻ (Royal Rose-Gold)', 'Holy Matrimony (Royal Rose-Gold)', 'Qullaawu Adhama')}</option>
-        </select>
-        <input name="name" value="${name}" placeholder="${certKey === 'marriage' ? L(lang, 'የሙሽራው እና የሙሽሪት ሙሉ ስም *', 'Groom & Bride Full Names *', 'Adhamaano Su\'ma *') : L(lang, 'የተሸላሚው / ተጠማቂው ሙሉ ስም *', 'Recipient Full Name *', 'Wo\'ma Su\'ma *')}" required />
-        <input name="subtitle" value="${subtitle}" placeholder="${L(lang, 'የአገልግሎት ዘርፍ / ቦታ / ዝርዝር', 'Ministry Role / Place / Details', 'Soqqanshote Kifle / Darga')}" />
-        <input name="officiant" value="${officiant}" placeholder="${L(lang, 'አጥማቂ / አጋቢ መጋቢ ወይም ኃላፊ', 'Officiating Minister', 'Massagaanchu / Cimeessa')}" />
-        <input name="date" value="${date}" placeholder="${L(lang, 'ቀን (በኢትዮጵያ ዓ.ም)', 'Date (E.C.)', 'Barra')}" />
-        <input name="witnesses" value="${witnesses}" placeholder="${L(lang, 'ምስክሮች (Optional)', 'Witnesses (Optional)', 'Naqaasha (Optional)')}" />
-      </div>
-      <div class="cert-actions">
-        <button type="submit" class="cert-btn" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);">✨ ${L(lang, 'ሰርተፊኬቱን አዘጋጅ', 'Generate Certificate', 'Sartifikeete Qixxeessi')}</button>
-        <button type="button" onclick="downloadCertPng()" class="cert-btn" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b192c;">⬇️ ${L(lang, 'በከፍተኛ ጥራት PNG አውርድ', 'Download High-Res PNG', 'PNG Fushshi')}</button>
-        <button type="button" onclick="window.print()" class="cert-btn" style="background:linear-gradient(135deg,#15803d,#10b981);">🖨️ ${L(lang, 'አትም / Save PDF', 'Print / Save PDF', 'Attami / PDF')}</button>
-      </div>
-    </form>
-  </div>
+    <div class="cert-edit-tip">
+      <span>✏️ ${L(lang, 'በሰርተፊኬቱ ላይ ያለውን ማንኛውንም ጽሑፍ (ርዕስ፣ ስም፣ ቃል ጥቅስ፣ ፊርማ፣ ቀን) በቀጥታ ነክተው ማስተካከል (Edit) ይችላሉ!', 'Tap ANY text directly on the certificate below to edit it inline — guaranteed 1 single A4 Landscape page!', 'Sartifikeete aana noo borro baala kiliike assite soorra dandaatto!')}</span>
+      <span style="display:inline-flex;gap:6px;align-items:center;">
+        <button type="button" onclick="adjustCertFont(-0.06)" class="cert-opt-btn">A-</button>
+        <button type="button" onclick="adjustCertFont(0.06)" class="cert-opt-btn">A+</button>
+        <button type="button" onclick="adjustCertFont(0)" class="cert-opt-btn">100%</button>
+      </span>
+    </div>
 
-  <!-- ==================== CERTIFICATE CANVAS ==================== -->
-  <div id="yaye-cert-canvas" class="cert-canvas cert-style-${certKey}">
-    <div class="cert-eth-strip"><span></span><span></span><span></span></div>
-    <img src="/logo.png" alt="" class="cert-watermark" onerror="this.style.display='none'" />
-
-    ${certKey === 'baptism' ? `
-      <svg class="cert-svg-deco" viewBox="0 0 900 620" preserveAspectRatio="none">
-        <path d="M0,565 Q225,520 450,565 T900,555 L900,620 L0,620 Z" fill="rgba(14,165,233,0.12)"/>
-        <path d="M0,585 Q225,545 450,585 T900,575 L900,620 L0,620 Z" fill="rgba(2,132,199,0.14)"/>
-      </svg>` : (certKey === 'marriage' ? `
-      <svg class="cert-svg-deco" viewBox="0 0 900 620" preserveAspectRatio="none">
-        <circle cx="72" cy="72" r="56" fill="none" stroke="rgba(244,63,94,0.16)" stroke-width="2"/>
-        <circle cx="828" cy="548" r="64" fill="none" stroke="rgba(245,158,11,0.18)" stroke-width="2"/>
-        <path d="M24,24 L95,24 M24,24 L24,95 M876,596 L805,596 M876,596 L876,525" stroke="rgba(190,18,60,0.28)" stroke-width="3"/>
-      </svg>` : `
-      <svg class="cert-svg-deco" viewBox="0 0 900 620" preserveAspectRatio="none">
-        <polygon points="0,0 110,0 0,110" fill="rgba(180,83,9,0.12)"/>
-        <polygon points="900,0 790,0 900,110" fill="rgba(30,58,138,0.12)"/>
-        <polygon points="0,620 110,620 0,510" fill="rgba(30,58,138,0.12)"/>
-        <polygon points="900,620 790,620 900,510" fill="rgba(180,83,9,0.12)"/>
-      </svg>`)}
-
-    <div class="cert-inner">
-      <div class="cert-top-banner">
-        <div class="cert-org-row">
-          <img src="/logo.png" alt="Logo" class="cert-org-logo" onerror="this.style.display='none'" />
-          <div style="text-align:left;">
-            <div style="font-size:1.15rem;font-weight:900;color:#ffffff;line-height:1.25;">የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ</div>
-            <div style="font-size:0.78rem;font-weight:800;color:#fef08a;letter-spacing:0.6px;margin-top:2px;">ETHIOPIA MISGANA EVANGELICAL CHURCH • YAYE LOCAL CHURCH</div>
-          </div>
+    <!-- 5 BACKGROUNDS, 5 STYLES, 5 BORDERS, 5 SHAPES PICKERS (LIVE INSTANT SWITCH) -->
+    <div class="cert-picker-grid">
+      <div class="cert-picker-box">
+        <div class="cert-picker-lbl">🎨 ${L(lang, '5 የጀርባ ምርጫዎች (Backgrounds)', '5 Backgrounds', '5 Badheessa')}</div>
+        <div class="cert-opt-row" data-group="bg">
+          <button type="button" class="cert-opt-btn" data-val="bg1" onclick="setCertOpt('bg','bg1',this)">1. White</button>
+          <button type="button" class="cert-opt-btn" data-val="bg2" onclick="setCertOpt('bg','bg2',this)">2. Gold Cream</button>
+          <button type="button" class="cert-opt-btn" data-val="bg3" onclick="setCertOpt('bg','bg3',this)">3. Sky Water</button>
+          <button type="button" class="cert-opt-btn" data-val="bg4" onclick="setCertOpt('bg','bg4',this)">4. Rose Ivory</button>
+          <button type="button" class="cert-opt-btn" data-val="bg5" onclick="setCertOpt('bg','bg5',this)">5. Mint Pearl</button>
         </div>
       </div>
 
-      <div class="cert-badge-pill">${cfg.badge}</div>
-      <h1 class="cert-title">${cfg.icon} ${cfg.title}</h1>
-
-      <div class="cert-intro">${cfg.intro}</div>
-      <div class="cert-recipient">${name}</div>
-      <div class="cert-sub-pill">${subtitle}</div>
-
-      <p class="cert-body-p">${cfg.body1}</p>
-      <p class="cert-blessing-p">${cfg.body2}</p>
-
-      <!-- PRIMARY SCRIPTURE VERSE BANNER -->
-      <div class="cert-verse-box">
-        <div class="cert-verse-text">${cfg.verse1}</div>
-        <div class="cert-verse-ref">${cfg.ref1}</div>
-      </div>
-
-      <!-- SECONDARY SUPPORTING BIBLE VERSE -->
-      <div class="cert-verse2-box">📖 ${cfg.verse2}</div>
-
-      <!-- OFFICIAL METADATA STRIP -->
-      <div class="cert-meta-bar">
-        <span>📅 <strong>${L(lang, 'ቀን', 'Date', 'Barra')}:</strong> ${date}</span>
-        <span>🔖 <strong>${L(lang, 'ቁጥር', 'Cert No', 'Kiiro')}:</strong> ${certNo}</span>
-        <span>⛪ <strong>${L(lang, 'አገልጋይ / አስፈጻሚ', 'Officiant', 'Cimeessa')}:</strong> ${officiant}</span>
-        ${witnesses ? `<span>👥 <strong>${L(lang, 'ምስክሮች', 'Witnesses', 'Naqaasha')}:</strong> ${witnesses}</span>` : ''}
-      </div>
-
-      <!-- SIGNATURES, EMBOSSED MEDAL & QR VERIFICATION -->
-      <div class="cert-footer-row">
-        <div class="cert-sig-col">
-          ${(sealInfo.apply_to_docs && sealInfo.signature_file) ? `<img src="/files/${encodeURIComponent(sealInfo.signature_file)}" style="max-height:46px;display:block;margin:0 auto 2px;" />` : '<div style="height:30px;"></div>'}
-          <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:800;">${escHtml(sealInfo.chair_name || L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo'))}</div>
-          <div style="font-size:0.72rem;color:#64748b;">${L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo')}</div>
-        </div>
-
-        <div style="display:flex;align-items:center;gap:12px;justify-content:center;">
-          ${(sealInfo.apply_to_docs && sealInfo.seal_file)
-            ? `<img src="/files/${encodeURIComponent(sealInfo.seal_file)}" style="width:86px;height:86px;object-fit:contain;" />`
-            : `<div class="cert-medal"><span style="font-size:1.35rem;">${cfg.icon}</span><span>YAYE CHURCH</span><span>${cfg.sealLabel}</span><span>OFFICIAL</span></div>`}
-          <div class="cert-qr-wrap">
-            <img src="${qrSrc}" alt="QR" />
-            <div><strong>VERIFIED</strong><br/>${certNo}<br/>Yaye Church</div>
-          </div>
-        </div>
-
-        <div class="cert-sig-col">
-          <div style="height:30px;"></div>
-          <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:800;">${L(lang, 'የአጥቢያው ጸሐፊ', 'Church Secretary', 'Axxibiyu Borreessaanchu')}</div>
-          <div style="font-size:0.72rem;color:#64748b;">${L(lang, 'ፊርማና ማህተም', 'Signature & Seal', 'Furmaata')}</div>
+      <div class="cert-picker-box">
+        <div class="cert-picker-lbl">✨ ${L(lang, '5 የቀለም ስታይሎች (Styles)', '5 Color Styles', '5 Kuula')}</div>
+        <div class="cert-opt-row" data-group="style">
+          <button type="button" class="cert-opt-btn" data-val="st1" onclick="setCertOpt('style','st1',this)">1. Navy Gold</button>
+          <button type="button" class="cert-opt-btn" data-val="st2" onclick="setCertOpt('style','st2',this)">2. Ocean Blue</button>
+          <button type="button" class="cert-opt-btn" data-val="st3" onclick="setCertOpt('style','st3',this)">3. Rose Ruby</button>
+          <button type="button" class="cert-opt-btn" data-val="st4" onclick="setCertOpt('style','st4',this)">4. Emerald</button>
+          <button type="button" class="cert-opt-btn" data-val="st5" onclick="setCertOpt('style','st5',this)">5. Royal Plum</button>
         </div>
       </div>
+
+      <div class="cert-picker-box">
+        <div class="cert-picker-lbl">🖼️ ${L(lang, '5 የጠርዝ ፍሬሞች (Borders)', '5 Frame Borders', '5 Qarqara')}</div>
+        <div class="cert-opt-row" data-group="border">
+          <button type="button" class="cert-opt-btn" data-val="bd1" onclick="setCertOpt('border','bd1',this)">1. Double</button>
+          <button type="button" class="cert-opt-btn" data-val="bd2" onclick="setCertOpt('border','bd2',this)">2. Triple Gold</button>
+          <button type="button" class="cert-opt-btn" data-val="bd3" onclick="setCertOpt('border','bd3',this)">3. Modern</button>
+          <button type="button" class="cert-opt-btn" data-val="bd4" onclick="setCertOpt('border','bd4',this)">4. 🇪🇹 Flag</button>
+          <button type="button" class="cert-opt-btn" data-val="bd5" onclick="setCertOpt('border','bd5',this)">5. Filigree</button>
+        </div>
+      </div>
+
+      <div class="cert-picker-box">
+        <div class="cert-picker-lbl">🔷 ${L(lang, '5 የቅርጽ ምርጫዎች (Shapes)', '5 Card Shapes', '5 Dana')}</div>
+        <div class="cert-opt-row" data-group="shape">
+          <button type="button" class="cert-opt-btn" data-val="sh1" onclick="setCertOpt('shape','sh1',this)">1. Classic</button>
+          <button type="button" class="cert-opt-btn" data-val="sh2" onclick="setCertOpt('shape','sh2',this)">2. Bevel</button>
+          <button type="button" class="cert-opt-btn" data-val="sh3" onclick="setCertOpt('shape','sh3',this)">3. Rounded</button>
+          <button type="button" class="cert-opt-btn" data-val="sh4" onclick="setCertOpt('shape','sh4',this)">4. Arch Top</button>
+          <button type="button" class="cert-opt-btn" data-val="sh5" onclick="setCertOpt('shape','sh5',this)">5. Octa-Cut</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Sync Quick Fields (Update text immediately without reload!) -->
+    <div class="cert-quick-inputs">
+      <input value="${name}" oninput="syncTxt('c-name',this.value)" placeholder="${L(lang, 'ሙሉ ስም...', 'Recipient Name...', 'Wo\'ma Su\'ma...')}" />
+      <input value="${subtitle}" oninput="syncTxt('c-sub',this.value)" placeholder="${L(lang, 'የአገልግሎት ዘርፍ / ቦታ...', 'Ministry / Role...', 'Soqqansho...')}" />
+      <input value="${date}" oninput="syncTxt('c-date',this.value)" placeholder="${L(lang, 'ቀን (E.C.)...', 'Date (E.C.)...', 'Barra...')}" />
+      <input value="${officiant}" oninput="syncTxt('c-off',this.value)" placeholder="${L(lang, 'አስፈጻሚ / መጋቢ...', 'Officiant...', 'Cimeessa...')}" />
+      <input value="${witnesses}" oninput="syncWitness(this.value)" placeholder="${L(lang, 'ምስክሮች (Optional)...', 'Witnesses (Optional)...', 'Naqaasha...')}" />
+    </div>
+
+    <!-- Toggle Elements + Upload Custom Logo / Stamp (Client-side Instant) -->
+    <div class="cert-toggles">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <label><input type="checkbox" checked onchange="toggleEl('c-flag-strip',this.checked)" /> 🇪🇹 ${L(lang,'ሰንደቅ ዓላማ','Flag Strip','Baandira')}</label>
+        <label><input type="checkbox" checked onchange="toggleEl('c-seal-box',this.checked)" /> 🏅 ${L(lang,'ማህተም/ሜዳሊያ','Seal / Medal','Maahatame')}</label>
+        <label><input type="checkbox" checked onchange="toggleEl('c-qr-box',this.checked)" /> 📲 ${L(lang,'QR ኮድ','QR Code','QR Koode')}</label>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <label style="background:rgba(255,255,255,0.14);padding:4px 10px;border-radius:999px;">🖼️ ${L(lang,'ሎጎ ቀይር','Logo','Logo')}<input type="file" accept="image/*" onchange="previewImg(this,'c-logo-img')" style="display:none;" /></label>
+        <label style="background:rgba(255,255,255,0.14);padding:4px 10px;border-radius:999px;">🏛️ ${L(lang,'ማህተም ጫን','Upload Stamp','Maahatame Fe\'i')}<input type="file" accept="image/*" onchange="uploadCustomStamp(this)" style="display:none;" /></label>
+      </div>
+    </div>
+
+    <div class="cert-actions">
+      <button type="button" onclick="downloadCertPng()" class="cert-btn" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b192c;">⬇️ ${L(lang, 'በከፍተኛ ጥራት PNG አውርድ (Landscape)', 'Download High-Res Landscape PNG', 'Landscape PNG Fushshi')}</button>
+      <button type="button" onclick="window.print()" class="cert-btn" style="background:linear-gradient(135deg,#15803d,#10b981);">🖨️ ${L(lang, 'በ1 ገጽ A4 Landscape አትም / PDF', 'Print 1-Page A4 Landscape / PDF', '1-Qoola A4 Landscape PDF')}</button>
     </div>
   </div>
 
-  <div class="no-print" style="text-align:center;margin-top:12px;">
+  <!-- ==================== STRICT 1-PAGE A4 LANDSCAPE CERTIFICATE ==================== -->
+  <div id="cert-viewport" class="cert-stage-outer">
+    <div id="yaye-cert-canvas" data-bg="${cfg.defBg}" data-style="${cfg.defStyle}" data-border="${cfg.defBorder}" data-shape="${cfg.defShape}">
+      <div id="c-flag-strip" class="cert-eth-strip"><span></span><span></span><span></span></div>
+      <img src="/logo.png" alt="" class="cert-watermark" onerror="this.style.display='none'" />
+
+      <div class="cert-inner">
+        <!-- TOP HEADER BANNER -->
+        <div class="cert-top-banner">
+          <div class="cert-org-left">
+            <img id="c-logo-img" src="/logo.png" alt="Logo" class="cert-org-logo" onerror="this.style.display='none'" />
+            <div>
+              <div contenteditable="true" spellcheck="false" style="font-size:1.18rem;font-weight:900;color:#ffffff;line-height:1.2;">የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ</div>
+              <div contenteditable="true" spellcheck="false" style="font-size:0.78rem;font-weight:800;color:#fef08a;letter-spacing:0.5px;margin-top:2px;">ETHIOPIA MISGANA EVANGELICAL CHURCH • YAYE LOCAL CHURCH</div>
+            </div>
+          </div>
+          <div contenteditable="true" spellcheck="false" class="cert-badge-pill">${cfg.badge}</div>
+        </div>
+
+        <!-- MAIN TITLE & RECIPIENT -->
+        <div>
+          <h1 contenteditable="true" spellcheck="false" class="cert-title">${cfg.icon} ${cfg.title}</h1>
+          <div contenteditable="true" spellcheck="false" class="cert-intro">${cfg.intro}</div>
+          <div id="c-name" contenteditable="true" spellcheck="false" class="cert-recipient">${name}</div>
+          <div id="c-sub" contenteditable="true" spellcheck="false" class="cert-sub">${subtitle}</div>
+        </div>
+
+        <!-- RICH BODY & BLESSING -->
+        <div>
+          <p contenteditable="true" spellcheck="false" class="cert-body1">${cfg.body1}</p>
+          <p contenteditable="true" spellcheck="false" class="cert-body2">${cfg.body2}</p>
+        </div>
+
+        <!-- DUAL BIBLE VERSES SIDE-BY-SIDE (KEEPS HEIGHT STRICTLY 1 PAGE!) -->
+        <div class="cert-verses-grid">
+          <div class="cert-verse-box">
+            <div contenteditable="true" spellcheck="false" class="cert-verse-text">${cfg.verse1}</div>
+            <div contenteditable="true" spellcheck="false" class="cert-verse-ref">${cfg.ref1}</div>
+          </div>
+          <div class="cert-verse2-box">
+            <span contenteditable="true" spellcheck="false">📖 ${cfg.verse2}</span>
+          </div>
+        </div>
+
+        <!-- METADATA STRIP -->
+        <div class="cert-meta-bar">
+          <span>📅 <strong>${L(lang, 'ቀን', 'Date', 'Barra')}:</strong> <span id="c-date" contenteditable="true" spellcheck="false">${date}</span></span>
+          <span>🔖 <strong>${L(lang, 'ቁጥር', 'Cert No', 'Kiiro')}:</strong> <span contenteditable="true" spellcheck="false">${certNo}</span></span>
+          <span>⛪ <strong>${L(lang, 'አገልጋይ / አስፈጻሚ', 'Officiant', 'Cimeessa')}:</strong> <span id="c-off" contenteditable="true" spellcheck="false">${officiant}</span></span>
+          <span id="c-wit-wrap" style="${witnesses ? '' : 'display:none;'}">👥 <strong>${L(lang, 'ምስክሮች', 'Witnesses', 'Naqaasha')}:</strong> <span id="c-wit" contenteditable="true" spellcheck="false">${witnesses}</span></span>
+        </div>
+
+        <!-- SIGNATURES, STAMP/SEAL & QR -->
+        <div class="cert-footer-row">
+          <div class="cert-sig-col">
+            ${(sealInfo.apply_to_docs && sealInfo.signature_file) ? `<img src="/files/${encodeURIComponent(sealInfo.signature_file)}" style="max-height:40px;display:block;margin:0 auto 2px;" />` : '<div style="height:24px;"></div>'}
+            <div contenteditable="true" spellcheck="false" class="cert-sig-line">${escHtml(sealInfo.chair_name || L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo'))}</div>
+            <div contenteditable="true" spellcheck="false" style="font-size:0.7rem;color:#64748b;">${L(lang, 'የአጥቢያው ሊቀመንበር ፊርማ', 'Church Chairperson Signature', 'Axxibiyu Umo Furmaata')}</div>
+          </div>
+
+          <div class="cert-center-seal">
+            <div id="c-seal-box">
+              ${(sealInfo.apply_to_docs && sealInfo.seal_file)
+                ? `<img id="c-custom-stamp" src="/files/${encodeURIComponent(sealInfo.seal_file)}" style="width:76px;height:76px;object-fit:contain;display:block;" />`
+                : `<div id="c-default-medal" class="cert-medal"><span style="font-size:1.25rem;">${cfg.icon}</span><span contenteditable="true" spellcheck="false">YAYE CHURCH</span><span contenteditable="true" spellcheck="false">${cfg.sealLabel}</span><span>OFFICIAL</span></div><img id="c-custom-stamp" style="display:none;width:78px;height:78px;object-fit:contain;" />`}
+            </div>
+            <div id="c-qr-box" class="cert-qr-wrap">
+              <img src="${qrSrc}" alt="QR" />
+              <div><strong>VERIFIED</strong><br/>${certNo}<br/>Yaye Church</div>
+            </div>
+          </div>
+
+          <div class="cert-sig-col">
+            <div style="height:24px;"></div>
+            <div contenteditable="true" spellcheck="false" class="cert-sig-line">${L(lang, 'የአጥቢያው ጸሐፊ', 'Church Secretary', 'Axxibiyu Borreessaanchu')}</div>
+            <div contenteditable="true" spellcheck="false" style="font-size:0.7rem;color:#64748b;">${L(lang, 'ፊርማና ማህተም', 'Signature & Official Seal', 'Furmaata')}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="no-print" style="text-align:center;margin-top:8px;">
     <a href="/?lang=${lang}" style="color:#fef08a;font-weight:700;">&larr; ${L(lang, 'ወደ ዋናው ገጽ ተመለስ', 'Back to Home', 'Umi Qoolira Higi')}</a>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script>
+    var certScale = 1;
+    var fontScale = 1;
+    function fitCertToScreen() {
+      var vp = document.getElementById('cert-viewport');
+      var cv = document.getElementById('yaye-cert-canvas');
+      if (!vp || !cv) return;
+      var avail = Math.min(window.innerWidth - 24, 1122);
+      certScale = Math.min(1, Math.max(0.26, avail / 1122));
+      cv.style.transform = 'scale(' + certScale + ')';
+      vp.style.height = Math.ceil(794 * certScale + 12) + 'px';
+    }
+    window.addEventListener('resize', fitCertToScreen);
+    window.addEventListener('DOMContentLoaded', function () {
+      fitCertToScreen();
+      var cv = document.getElementById('yaye-cert-canvas');
+      ['bg', 'style', 'border', 'shape'].forEach(function (g) {
+        var val = cv.getAttribute('data-' + g);
+        var btn = document.querySelector('.cert-opt-row[data-group="' + g + '"] button[data-val="' + val + '"]');
+        if (btn) btn.classList.add('active');
+      });
+    });
+
+    function setCertOpt(group, val, btn) {
+      var cv = document.getElementById('yaye-cert-canvas');
+      cv.setAttribute('data-' + group, val);
+      document.querySelectorAll('.cert-opt-row[data-group="' + group + '"] .cert-opt-btn').forEach(function (b) { b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+    }
+
+    function adjustCertFont(delta) {
+      fontScale = delta === 0 ? 1 : Math.min(1.22, Math.max(0.76, +(fontScale + delta).toFixed(2)));
+      document.getElementById('yaye-cert-canvas').style.setProperty('--c-font-scale', fontScale);
+    }
+
+    function syncTxt(id, val) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    function syncWitness(val) {
+      var w = document.getElementById('c-wit-wrap');
+      var el = document.getElementById('c-wit');
+      if (el) el.textContent = val;
+      if (w) w.style.display = val.trim() ? '' : 'none';
+    }
+    function toggleEl(id, show) {
+      var el = document.getElementById(id);
+      if (el) el.style.display = show ? '' : 'none';
+    }
+    function previewImg(input, imgId) {
+      if (!input.files || !input.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = document.getElementById(imgId);
+        if (img) { img.src = e.target.result; img.style.display = 'block'; }
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+    function uploadCustomStamp(input) {
+      if (!input.files || !input.files[0]) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var st = document.getElementById('c-custom-stamp');
+        var md = document.getElementById('c-default-medal');
+        if (md) md.style.display = 'none';
+        if (st) { st.src = e.target.result; st.style.display = 'block'; }
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
     async function downloadCertPng() {
       var el = document.getElementById('yaye-cert-canvas');
       if (!el || typeof html2canvas === 'undefined') { window.print(); return; }
+      var prevTransform = el.style.transform;
       try {
-        if (window.showYayeToast) showYayeToast('⏳ Preparing high-resolution Certificate PNG...');
-        var c = await html2canvas(el, { scale: 3, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
+        if (window.showYayeToast) showYayeToast('⏳ Preparing 300-DPI 1-Page Landscape PNG...');
+        el.classList.add('exporting');
+        el.style.transform = 'none';
+        var c = await html2canvas(el, { width: 1122, height: 794, scale: 3, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
+        el.style.transform = prevTransform;
+        el.classList.remove('exporting');
         var a = document.createElement('a');
         a.download = 'Yaye-Certificate-${safeSlug}.png';
         a.href = c.toDataURL('image/png', 1.0);
         document.body.appendChild(a); a.click(); a.remove();
-        if (window.showYayeToast) showYayeToast('✅ Certificate PNG downloaded!');
+        if (window.showYayeToast) showYayeToast('✅ 1-Page Landscape Certificate PNG downloaded!');
       } catch (e) {
+        el.style.transform = prevTransform;
+        el.classList.remove('exporting');
         window.print();
       }
     }
