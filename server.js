@@ -1,6 +1,7 @@
 /**
- * server.js — Yaye Local Church Portal (Complete 10-Dashboard + 20 Public + 15 Admin Features)
- * Zero-Crash Production Server for Render + NeonDB (PostgreSQL)
+ * server.js — Yaye Local Church Portal (Complete Production Server)
+ * Includes: 10 Core Dashboards + 20 Public Upgrade Features + 15 Admin Features + 22 New Ministry Features
+ * Zero-Crash Express Server for Render + NeonDB (PostgreSQL)
  */
 try { require('dotenv').config(); } catch (_) {}
 
@@ -114,68 +115,13 @@ async function initDb() {
     await q(`CREATE TABLE IF NOT EXISTS bank_accounts (id SERIAL PRIMARY KEY, bank_name TEXT NOT NULL, account_name TEXT NOT NULL, account_number TEXT NOT NULL, is_active BOOLEAN DEFAULT TRUE);`);
 
     // 15 Admin Feature tables
-    await q(`CREATE TABLE IF NOT EXISTS church_assets (
-        id SERIAL PRIMARY KEY,
-        asset_code TEXT,
-        item_name TEXT NOT NULL,
-        category TEXT DEFAULT 'General',
-        quantity INT DEFAULT 1,
-        condition TEXT DEFAULT 'Good',
-        assigned_to TEXT,
-        notes TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-    );`);
+    await q(`CREATE TABLE IF NOT EXISTS church_assets (id SERIAL PRIMARY KEY, asset_code TEXT, item_name TEXT NOT NULL, category TEXT DEFAULT 'General', quantity INT DEFAULT 1, condition TEXT DEFAULT 'Good', assigned_to TEXT, notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS meeting_minutes (id SERIAL PRIMARY KEY, meeting_date DATE DEFAULT CURRENT_DATE, committee TEXT DEFAULT 'Church Board', title TEXT NOT NULL, decisions TEXT NOT NULL, action_owner TEXT, status TEXT DEFAULT 'Pending', created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS monthly_budgets (id SERIAL PRIMARY KEY, budget_month TEXT NOT NULL, category TEXT NOT NULL, planned_amount NUMERIC(12,2) NOT NULL DEFAULT 0, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW(), UNIQUE(budget_month, category));`);
+    await q(`CREATE TABLE IF NOT EXISTS service_attendance (id SERIAL PRIMARY KEY, service_date DATE DEFAULT CURRENT_DATE, service_type TEXT NOT NULL, adults INT DEFAULT 0, youth INT DEFAULT 0, children INT DEFAULT 0, new_guests INT DEFAULT 0, total_count INT DEFAULT 0, recorded_by TEXT, notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS duty_rosters (id SERIAL PRIMARY KEY, service_date TEXT NOT NULL, service_type TEXT DEFAULT 'Sunday Main Service', worship_leader TEXT, preacher TEXT, choir_group TEXT, sound_tech TEXT, ushers TEXT, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
 
-    await q(`CREATE TABLE IF NOT EXISTS meeting_minutes (
-        id SERIAL PRIMARY KEY,
-        meeting_date DATE DEFAULT CURRENT_DATE,
-        committee TEXT DEFAULT 'Church Board',
-        title TEXT NOT NULL,
-        decisions TEXT NOT NULL,
-        action_owner TEXT,
-        status TEXT DEFAULT 'Pending',
-        created_by TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-    );`);
-
-    await q(`CREATE TABLE IF NOT EXISTS monthly_budgets (
-        id SERIAL PRIMARY KEY,
-        budget_month TEXT NOT NULL,
-        category TEXT NOT NULL,
-        planned_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
-        created_by TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW(),
-        UNIQUE(budget_month, category)
-    );`);
-
-    await q(`CREATE TABLE IF NOT EXISTS service_attendance (
-        id SERIAL PRIMARY KEY,
-        service_date DATE DEFAULT CURRENT_DATE,
-        service_type TEXT NOT NULL,
-        adults INT DEFAULT 0,
-        youth INT DEFAULT 0,
-        children INT DEFAULT 0,
-        new_guests INT DEFAULT 0,
-        total_count INT DEFAULT 0,
-        recorded_by TEXT,
-        notes TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-    );`);
-
-    await q(`CREATE TABLE IF NOT EXISTS duty_rosters (
-        id SERIAL PRIMARY KEY,
-        service_date TEXT NOT NULL,
-        service_type TEXT DEFAULT 'Sunday Main Service',
-        worship_leader TEXT,
-        preacher TEXT,
-        choir_group TEXT,
-        sound_tech TEXT,
-        ushers TEXT,
-        created_by TEXT,
-        created_at TIMESTAMPTZ DEFAULT NOW()
-    );`);
-
-    // Safe column migrations for existing databases
+    // Safe column migrations
     const migrations = [
         "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS flagged_by_auditor BOOLEAN DEFAULT FALSE",
         "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS auditor_note TEXT",
@@ -236,8 +182,9 @@ const requireRole = (...roles) => (req, res, next) => {
 
 const ctx = { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity, lazyPruneSessions, requireRole };
 
-// Mount 20 public upgrade routes, public portal, and 15-feature staff dashboards
+// Mount all modules safely
 attachUpgradeRoutes(app, ctx);
+try { require('./church-22-features')(app, ctx); } catch (err) { console.error('[church-22-features error]', err); }
 require('./public-portal')(app, ctx);
 require('./staff-dashboards')(app, ctx);
 
