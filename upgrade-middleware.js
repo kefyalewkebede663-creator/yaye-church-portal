@@ -26,7 +26,7 @@ const SW_JS = "const CACHE_NAME = 'yaye-church-v35-10-luxury-themes';\nself.addE
 function detectPortalKey(urlPath) {
   const p = String(urlPath || '/').toLowerCase();
   if (p === '/' || p === '') return 'home';
-  if (p.startsWith('/chairperson') || p.startsWith('/admin/search')) return 'chairperson';
+  if (p.startsWith('/chairperson') || p.startsWith('/admin/search') || p.startsWith('/staff/')) return 'chairperson';
   if (p.startsWith('/secretary') || p.startsWith('/official-id')) return 'secretary';
   if (p.startsWith('/treasurer') || p.startsWith('/finance')) return 'treasurer';
   if (p.startsWith('/auditor')) return 'auditor';
@@ -135,16 +135,8 @@ function renderPublicHeroBanner(options = {}) {
 
       <div class="yaye-hero-actions no-print">
         <button type="button" class="yaye-glass-btn" onclick="toggleYayeTheme()">🎨 ${L(lang, 'ገጽታ ቀይር', 'Theme', 'Gara Soorri')}</button>
-        <a href="/prayer-wall?lang=${lang}" class="yaye-glass-btn">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
-        <a href="/certificate?lang=${lang}" class="yaye-glass-btn">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
-        <a href="/my-portal?lang=${lang}" class="yaye-glass-btn">👤 ${L(lang, 'የግል ገጼ', 'My Portal', 'Umi Qoola')}</a>
-        <a href="/live?lang=${lang}" class="yaye-glass-btn">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
-        <a href="https://t.me/yayemisiganachurch" target="_blank" rel="noopener" class="yaye-glass-btn" style="background:rgba(14,165,233,0.32) !important;border-color:#7dd3fc !important;">✈️ ${L(lang, 'ቴሌግራም ቻናል', 'Telegram Channel', 'Telegram Chaanele')}</a>
-        <a href="/verse-poster?lang=${lang}" class="yaye-glass-btn">🖼️ ${L(lang, 'ጥቅስ ፖስተር', 'Poster', 'Poostere')}</a>
-        <a href="/greeting-card?lang=${lang}" class="yaye-glass-btn">🎂 ${L(lang, 'ካርድ', 'Cards', 'Kaarde')}</a>
-        <a href="/library?lang=${lang}" class="yaye-glass-btn">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
-        <a href="/pastor-qa?lang=${lang}" class="yaye-glass-btn">❓ ${L(lang, 'ጥያቄና መልስ', 'Q&A', 'Xa\'mo')}</a>
-        <a href="/secretary/id-cards?lang=${lang}" class="yaye-glass-btn">🪪 ${L(lang, 'የጸሐፊ ID ስቱዲዮ', 'Secretary ID Studio', 'ID Istudiyo')}</a>
+        <a href="/live?lang=${lang}" class="yaye-glass-btn" style="background:rgba(220,38,38,0.34) !important;border-color:#fca5a5 !important;">🔴 ${L(lang, 'ቀጥታ አምልኮ', 'Live Worship', 'Kallaatti')}</a>
+        <a href="https://t.me/yayemisiganachurch" target="_blank" rel="noopener" class="yaye-glass-btn" style="background:rgba(14,165,233,0.34) !important;border-color:#7dd3fc !important;">✈️ ${L(lang, 'ቴሌግራም ቻናል', 'Telegram Channel', 'Telegram Chaanele')}</a>
         <button id="yaye-pwa-install-btn" type="button" class="yaye-glass-btn yaye-gold-btn" style="display:none;">📲 ${L(lang, 'አፕ ጫን', 'Install App', 'Appi Qiniissi')}</button>
       </div>
 
@@ -175,6 +167,7 @@ function renderPublicHeroBanner(options = {}) {
 
 function attachUpgradeRoutes(app, ctx = {}) {
   const { q, qOne } = ctx;
+  const guard = (...roles) => (ctx.requireRole ? ctx.requireRole(...roles) : (req, res, next) => next());
 
   // AUTO-INJECT UNIQUE SIGNATURE PORTAL THEME, SHAPES, FLOATING ORBS & PATTERN INTO EVERY PAGE
   app.use((req, res, next) => {
@@ -216,7 +209,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
   app.get('/health', (req, res) => {
     const now = getEthiopianNow();
-    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: 'all-20-nextgen-features-complete', timestamp: new Date().toISOString() });
+    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: 'clean-hero-shared-10-dashboards', timestamp: new Date().toISOString() });
   });
 
   // Interactive Prayer Wall (Elders Royal Orchid Theme)
@@ -270,7 +263,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
   });
 
   // Certificate Generator (Royal Gold Theme)
-  app.get('/certificate', (req, res) => {
+  app.get('/certificate', guard('chairperson', 'secretary', 'elders'), (req, res) => {
     const lang = getActiveLang(req);
     const nowEth = getEthiopianNow();
     const name = String(req.query.name || L(lang, 'የተከበሩ አገልጋይ / አባል', 'Honored Member / Servant', 'Ayirrissino Soqqamaanchu')).replace(/</g, '&lt;');
@@ -330,7 +323,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
     } catch (_) { res.json({ income: 0, expense: 0, balance: 0 }); }
   });
 
-  app.get('/export/members.csv', async (req, res) => {
+  app.get('/export/members.csv', guard('chairperson', 'secretary', 'elders', 'auditor'), async (req, res) => {
     if (!q) return res.status(503).send('Database unavailable');
     const rows = await q('SELECT member_code, full_name, gender, phone, ministry, cell_group, status, created_at FROM members ORDER BY id DESC');
     const header = 'Member Code,Full Name,Gender,Phone,Ministry,Cell Group,Status,Registered At\n';
@@ -343,7 +336,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
     res.send('\uFEFF' + csv);
   });
 
-  app.get('/export/finance.csv', async (req, res) => {
+  app.get('/export/finance.csv', guard('chairperson', 'treasurer', 'auditor'), async (req, res) => {
     if (!q) return res.status(503).send('Database unavailable');
     const rows = await q('SELECT tx_date, eth_date, eth_time, tx_type, category, amount, payer_or_payee, reference_no, verified_by_auditor, created_at FROM finance_records ORDER BY id DESC');
     const header = 'Gregorian Date,Ethiopian Date,Ethiopian Time (EAT),Type,Category,Amount (ETB),Payer/Payee,Reference,Auditor Verified\n';

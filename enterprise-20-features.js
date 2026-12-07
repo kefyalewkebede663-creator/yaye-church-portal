@@ -257,6 +257,18 @@ module.exports = function mountEnterprise20Features(app, ctx) {
             ${prayers.length ? `<ul style="padding-left:18px;">${prayers.map(p => `<li>${esc(p.request_type)}: <strong>${esc(p.status)}</strong></li>`).join('')}</ul>` : `<p>${L(lang, 'የጸሎት ጥያቄ የለም።', 'No prayer requests.', 'Huucatto dino.')}</p>`}
           </div>
         </div>
+        <div class="p-card" style="margin-top:14px;">
+          <h3 style="margin-top:0;">✏️ ${L(lang, 'የግል መረጃዬን አስተካክል (Update My Profile)', 'Update My Contact & Ministry Info', 'Umi Mashalaqqe Haaroonshi')}</h3>
+          <form method="POST" action="/my-portal/update?lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+            <input type="hidden" name="member_id" value="${member.id}" />
+            <input type="hidden" name="member_code" value="${esc(member.member_code)}" />
+            <input name="phone" value="${esc(member.phone || '')}" placeholder="${L(lang,'ስልክ ቁጥር *','Phone *','Bilbila *')}" required />
+            <input name="address" value="${esc(member.address || '')}" placeholder="${L(lang,'መኖሪያ ሰፈር','Address','Darga')}" />
+            <input name="ministry" value="${esc(member.ministry || '')}" placeholder="${L(lang,'የአገልግሎት ዘርፍ','Ministry','Soqqansho')}" />
+            <input name="cell_group" value="${esc(member.cell_group || '')}" placeholder="${L(lang,'ቀጠና / ህብረት','Cell Group','Qaxana')}" />
+            <button type="submit" class="btn-success">💾 ${L(lang, 'መረጃዬን አድስ', 'Save Changes', 'Haaroonshi')}</button>
+          </form>
+        </div>
       ` : `<div class="p-card" style="text-align:center;">❌ ${L(lang, 'በዚህ ID ወይም ስልክ ቁጥር የተመዘገበ አባል አልተገኘም።', 'No member found with that ID or phone.', 'Kuni miilu diafamino.')}</div>`) : ''}`;
     res.send(renderLayout(req, { title: L(lang, 'የአባላት የግል ገጽ', 'Member Portal', 'Miillate Qoola'), body }));
   });
@@ -287,7 +299,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
            </div>`;
     }
 
-    const staffControls = hasRole(req, 'chairperson', 'secretary', 'deacon') ? `
+    const staffControls = hasRole(req, 'chairperson', 'secretary', 'deacon', 'elders') ? `
       <div class="p-card">
         <h3 style="margin-top:0;">🎛️ ${L(lang, 'የቀጥታ ስርጭት መቆጣጠሪያ (Staff)', 'Live Stream Control Panel', 'Kallaatti Qinaawisha')}</h3>
         <form method="POST" action="/live/update?lang=${lang}">
@@ -318,7 +330,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     res.send(renderLayout(req, { title: 'Live Worship', body }));
   });
 
-  app.post('/live/update', requireRole('chairperson', 'secretary', 'deacon'), async (req, res) => {
+  app.post('/live/update', requireRole('chairperson', 'secretary', 'deacon', 'elders'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     const isLive = req.body.action === 'start';
@@ -461,7 +473,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
   app.get('/pastor-qa', async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
-    const canAnswer = hasRole(req, 'chairperson', 'elders', 'secretary');
+    const canAnswer = hasRole(req, 'chairperson', 'elders', 'secretary', 'deacon');
     const items = canAnswer
       ? await q('SELECT * FROM pastor_qa ORDER BY id DESC LIMIT 40')
       : await q('SELECT * FROM pastor_qa WHERE is_published = TRUE ORDER BY id DESC LIMIT 40');
@@ -512,7 +524,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     res.redirect(`/pastor-qa?saved=1&lang=${lang}`);
   });
 
-  app.post('/pastor-qa/answer/:id', requireRole('chairperson', 'elders', 'secretary'), async (req, res) => {
+  app.post('/pastor-qa/answer/:id', requireRole('chairperson', 'elders', 'secretary', 'deacon'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     await q('UPDATE pastor_qa SET answer=$1, answered_by=$2, is_published=TRUE WHERE id=$3', [
@@ -705,7 +717,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
   // ===========================================================================
   // #8 OFFICIAL DOCUMENT ARCHIVE VAULT (/secretary/documents)
   // ===========================================================================
-  app.get('/secretary/documents', requireRole('secretary', 'chairperson', 'auditor'), async (req, res) => {
+  app.get('/secretary/documents', requireRole('secretary', 'chairperson', 'auditor', 'treasurer'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     const docs = await q('SELECT * FROM church_documents ORDER BY id DESC LIMIT 60');
@@ -737,7 +749,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     res.send(renderLayout(req, { title: 'Document Vault', body }));
   });
 
-  app.post('/secretary/documents/upload', requireRole('secretary', 'chairperson'), upload.single('doc'), async (req, res) => {
+  app.post('/secretary/documents/upload', requireRole('secretary', 'chairperson', 'treasurer', 'auditor'), upload.single('doc'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     const fname = await saveFileToDb(req.file);
@@ -759,7 +771,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
   // ===========================================================================
   // #9 ANNUAL PLAN & TASK KANBAN BOARD (/chairperson/plans)
   // ===========================================================================
-  app.get('/chairperson/plans', requireRole('chairperson', 'secretary', 'elders', 'treasurer', 'deacon'), async (req, res) => {
+  app.get('/chairperson/plans', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     const plans = await q('SELECT * FROM annual_plans ORDER BY id DESC LIMIT 60');
@@ -805,7 +817,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     res.send(renderLayout(req, { title: 'Annual Plan Board', body }));
   });
 
-  app.post('/chairperson/plans/add', requireRole('chairperson', 'secretary', 'elders', 'treasurer', 'deacon'), async (req, res) => {
+  app.post('/chairperson/plans/add', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     const st = xss(req.body.status || 'Planned');
@@ -815,7 +827,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     ]);
     res.redirect(`/chairperson/plans?saved=1&lang=${lang}`);
   });
-  app.post('/chairperson/plans/update/:id', requireRole('chairperson', 'secretary', 'elders', 'treasurer', 'deacon'), async (req, res) => {
+  app.post('/chairperson/plans/update/:id', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
     const lang = getActiveLang(req);
     await q('UPDATE annual_plans SET progress=$1, status=$2 WHERE id=$3', [Math.min(100, Math.max(0, parseInt(req.body.progress, 10) || 0)), xss(req.body.status || 'Planned'), req.params.id]);
     res.redirect(`/chairperson/plans?saved=1&lang=${lang}`);
@@ -1040,7 +1052,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     const lang = getActiveLang(req);
     await entReady;
     const books = await q('SELECT * FROM study_library ORDER BY id DESC LIMIT 50');
-    const staffForm = hasRole(req, 'chairperson', 'secretary', 'elders') ? `
+    const staffForm = hasRole(req, 'chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders') ? `
       <div class="p-card">
         <h3 style="margin-top:0;">⬆️ ${L(lang, 'አዲስ መጽሐፍ / የጥናት ማስታወሻ ጫን (Staff)', 'Upload E-Book / Study Guide', 'Haaro Maxaafa Fe\'i')}</h3>
         <form method="POST" action="/library/upload?lang=${lang}" enctype="multipart/form-data">
@@ -1078,7 +1090,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     res.send(renderLayout(req, { title: 'Digital Library', body }));
   });
 
-  app.post('/library/upload', requireRole('chairperson', 'secretary', 'elders'), upload.single('ebook'), async (req, res) => {
+  app.post('/library/upload', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), upload.single('ebook'), async (req, res) => {
     const lang = getActiveLang(req);
     await entReady;
     const fname = await saveFileToDb(req.file);
@@ -1272,7 +1284,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
   // ===========================================================================
   // #19 SMART 3-LANGUAGE BROADCAST TEMPLATES (/secretary/templates)
   // ===========================================================================
-  app.get('/secretary/templates', requireRole('secretary', 'chairperson', 'elders'), (req, res) => {
+  app.get('/secretary/templates', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), (req, res) => {
     const lang = getActiveLang(req);
     const templates = [
       {
@@ -1323,7 +1335,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     res.send(renderLayout(req, { title: 'Broadcast Templates', body }));
   });
 
-  app.post('/secretary/templates/send', requireRole('secretary', 'chairperson', 'elders'), async (req, res) => {
+  app.post('/secretary/templates/send', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
     const lang = getActiveLang(req);
     const msg = xss(req.body.msg || '').slice(0, 1500);
     if (msg) { await sendTelegramChannelBroadcast(msg); await sendTelegramAlert(msg); }
@@ -1374,5 +1386,254 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     }
     await refreshEnterpriseCaches();
     res.redirect(`/chairperson/contact-settings?saved=1&lang=${lang}`);
+  });
+
+  // Member Self-Service Profile Update (#1)
+  app.post('/my-portal/update', async (req, res) => {
+    const lang = getActiveLang(req);
+    await entReady;
+    const id = parseInt(req.body.member_id, 10);
+    const mcode = String(req.body.member_code || '').trim();
+    if (id && mcode) {
+      await q(
+        'UPDATE members SET phone=$1, address=$2, ministry=$3, cell_group=$4 WHERE id=$5 AND member_code=$6',
+        [xss(req.body.phone || ''), xss(req.body.address || ''), xss(req.body.ministry || ''), xss(req.body.cell_group || ''), id, mcode]
+      );
+      return res.redirect(`/my-portal?code=${encodeURIComponent(mcode)}&saved=1&lang=${lang}`);
+    }
+    res.redirect(`/my-portal?lang=${lang}`);
+  });
+
+  // Delete routes for Pastor Q&A, Library & Annual Plans (Staff)
+  app.post('/pastor-qa/delete/:id', requireRole('chairperson', 'elders', 'secretary'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('DELETE FROM pastor_qa WHERE id=$1', [req.params.id]);
+    res.redirect(`/pastor-qa?saved=1&lang=${lang}`);
+  });
+  app.post('/library/delete/:id', requireRole('chairperson', 'secretary', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('DELETE FROM study_library WHERE id=$1', [req.params.id]);
+    res.redirect(`/library?saved=1&lang=${lang}`);
+  });
+  app.post('/chairperson/plans/delete/:id', requireRole('chairperson', 'secretary'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('DELETE FROM annual_plans WHERE id=$1', [req.params.id]);
+    res.redirect(`/chairperson/plans?saved=1&lang=${lang}`);
+  });
+
+  // ===========================================================================
+  // SHARED STAFF HUB A: EXPENSE REQUESTS (/staff/expense-requests — ALL 6 ROLES)
+  // ===========================================================================
+  app.get('/staff/expense-requests', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await entReady;
+    const rows = await q('SELECT * FROM expense_requests ORDER BY id DESC LIMIT 60');
+    const canApprove = hasRole(req, 'chairperson', 'treasurer');
+    const u = req.session.user;
+
+    const body = `
+      ${eBar(req, '💳 ' + L(lang, 'የጋራ የወጪ መጠየቂያ እና ማጽደቂያ ማዕከል (All 6 Leadership Roles)', 'Shared Department Expense Requests Hub', 'Xaphooma Fulo Xa\'mo Ma\'ikela'), '/' + u.role, lang)}
+      <div class="adm-card">
+        <h3 style="margin-top:0;">+ ${L(lang, 'አዲስ የወጪ ጥያቄ አቅርብ', 'Submit Department Expense Request', 'Haaro Fulo Xa\'mi')}</h3>
+        <form method="POST" action="/expense-requests/create?back=/staff/expense-requests&lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+          <input name="department" placeholder="${L(lang,'የአገልግሎት ክፍል (መዘምራን/ዲያቆናት/ሽማግሌዎች) *','Department *','Kifle *')}" required />
+          <input name="purpose" placeholder="${L(lang,'የወጪው ምክንያት *','Expense Purpose *','Hajo *')}" required />
+          <input type="number" step="0.01" name="amount" placeholder="${L(lang,'መጠን (ETB) *','Amount (ETB) *','ETB *')}" required />
+          <button type="submit" class="btn-primary">📤 ${L(lang,'ጥያቄ ላክ','Submit Request','Soyi')}</button>
+        </form>
+      </div>
+      <div class="adm-card"><div class="yaye-scroll-x"><table class="adm-table">
+        <tr><th>${L(lang,'ጠያቂ & ክፍል','Requester & Dept','Xa\'minohu')}</th><th>${L(lang,'ምክንያት','Purpose','Hajo')}</th><th>ETB</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th><th>${L(lang,'እርምጃ / ውሳኔ','Action / Decision','Gumulo')}</th></tr>
+        ${rows.length ? rows.map(r => `
+          <tr>
+            <td><strong>${esc(r.requester_name)}</strong><br/><small>${esc(r.department)}</small></td>
+            <td>${esc(r.purpose)}</td>
+            <td><strong>${money(r.amount)}</strong></td>
+            <td><span class="yaye-pill ${r.status === 'Approved' ? 'yaye-pill-green' : (r.status === 'Rejected' ? 'yaye-pill-red' : 'yaye-pill-gold')}">${esc(r.status)}</span></td>
+            <td style="display:flex;gap:4px;flex-wrap:wrap;">
+              ${canApprove && r.status === 'Pending' ? `
+                <form method="POST" action="/expense-requests/decide/${r.id}?act=approve&back=/staff/expense-requests&lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-green">✓ ${L(lang,'አጽድቅ','Approve','Kaajjishi')}</button></form>
+                <form method="POST" action="/expense-requests/decide/${r.id}?act=reject&back=/staff/expense-requests&lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-red">✕</button></form>
+              ` : `<small>${esc(r.reviewed_by || '')}</small>`}
+              ${(r.status === 'Pending' && (r.requester_name === u.full_name || u.role === 'chairperson')) ? `
+                <form method="POST" action="/staff/expense-requests/delete/${r.id}?lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-red">🗑️</button></form>
+              ` : ''}
+            </td>
+          </tr>`).join('') : `<tr><td colspan="5">-</td></tr>`}
+      </table></div></div>`;
+    res.send(renderLayout(req, { title: 'Shared Expense Requests', body }));
+  });
+
+  app.post('/staff/expense-requests/delete/:id', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q("DELETE FROM expense_requests WHERE id=$1 AND status='Pending'", [req.params.id]);
+    res.redirect(`/staff/expense-requests?saved=1&lang=${lang}`);
+  });
+
+  // ===========================================================================
+  // SHARED STAFF HUB B: MEETING MINUTES (/staff/minutes — ALL 6 ROLES VIEW, CHAIR/SEC EDIT)
+  // ===========================================================================
+  app.get('/staff/minutes', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await entReady;
+    const minutes = await q('SELECT * FROM meeting_minutes ORDER BY id DESC LIMIT 60');
+    const canEdit = hasRole(req, 'chairperson', 'secretary', 'elders');
+    const u = req.session.user;
+
+    const body = `
+      ${eBar(req, '📝 ' + L(lang, 'የጋራ የአመራር ስብሰባ ቃለ-ጉባኤ እና ውሳኔዎች (Shared Minutes)', 'Shared Leadership Meeting Minutes & Decisions', 'Xaphooma Qale-Gubae nna Gumulo'), '/' + u.role, lang)}
+      ${canEdit ? `
+        <div class="adm-card">
+          <h3 style="margin-top:0;">+ ${L(lang, 'አዲስ ቃለ-ጉባኤ መዝግብ', 'Record New Meeting Minute', 'Haaro Qale-Gubae Borreessi')}</h3>
+          <form method="POST" action="/staff/minutes/add?lang=${lang}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+              <input name="title" placeholder="${L(lang,'የስብሰባው ርዕስ *','Meeting Title *','Umo *')}" required />
+              <input name="committee" value="${L(lang,'የአጥቢያ ቦርድ','Church Board','Komite')}" placeholder="Committee" />
+              <input name="action_owner" placeholder="${L(lang,'ፈጻሚ አካል','Action Owner','Loosaanchu')}" />
+            </div>
+            <textarea name="decisions" rows="2" placeholder="${L(lang,'የተላለፉ ውሳኔዎች *','Key Decisions *','Gumulo *')}" required></textarea>
+            <button type="submit" class="btn-primary">+ ${L(lang,'ቃለ-ጉባኤ አስቀምጥ','Save Minute','Maareessi')}</button>
+          </form>
+        </div>` : ''}
+      <div class="adm-card"><div class="yaye-scroll-x"><table class="adm-table">
+        <tr><th>${L(lang,'ቀን','Date','Barra')}</th><th>${L(lang,'ኮሚቴ & ርዕስ','Committee & Title','Komite & Umo')}</th><th>${L(lang,'ውሳኔዎች','Decisions','Gumulo')}</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th>${canEdit ? '<th></th>' : ''}</tr>
+        ${minutes.length ? minutes.map(m => `
+          <tr>
+            <td>${esc(String(m.meeting_date || '').slice(0, 10))}</td>
+            <td><strong>${esc(m.title)}</strong><br/><small>${esc(m.committee || '')} • ${esc(m.action_owner || '')}</small></td>
+            <td>${esc(m.decisions)}</td>
+            <td>
+              ${canEdit ? `<form method="POST" action="/staff/minutes/toggle/${m.id}?lang=${lang}" style="margin:0;"><button class="adm-btn-sm ${m.status === 'Completed' ? 'adm-btn-green' : 'adm-btn-amber'}">${esc(m.status)}</button></form>` : `<span class="yaye-pill yaye-pill-blue">${esc(m.status)}</span>`}
+            </td>
+            ${canEdit ? `<td><form method="POST" action="/staff/minutes/delete/${m.id}?lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-red">✕</button></form></td>` : ''}
+          </tr>`).join('') : `<tr><td colspan="5">-</td></tr>`}
+      </table></div></div>`;
+    res.send(renderLayout(req, { title: 'Shared Meeting Minutes', body }));
+  });
+
+  app.post('/staff/minutes/add', requireRole('chairperson', 'secretary', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('INSERT INTO meeting_minutes (committee, title, decisions, action_owner, created_by) VALUES ($1,$2,$3,$4,$5)', [
+      xss(req.body.committee || 'Board'), xss(req.body.title || ''), xss(req.body.decisions || ''), xss(req.body.action_owner || ''), req.session.user.full_name
+    ]);
+    res.redirect(`/staff/minutes?saved=1&lang=${lang}`);
+  });
+  app.post('/staff/minutes/toggle/:id', requireRole('chairperson', 'secretary', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q("UPDATE meeting_minutes SET status = CASE WHEN status='Completed' THEN 'Pending' ELSE 'Completed' END WHERE id=$1", [req.params.id]);
+    res.redirect(`/staff/minutes?saved=1&lang=${lang}`);
+  });
+  app.post('/staff/minutes/delete/:id', requireRole('chairperson', 'secretary'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('DELETE FROM meeting_minutes WHERE id=$1', [req.params.id]);
+    res.redirect(`/staff/minutes?saved=1&lang=${lang}`);
+  });
+
+  // ===========================================================================
+  // SHARED STAFF HUB C: CHURCH ASSETS (/staff/assets — ALL 6 ROLES VIEW, EDITABLE)
+  // ===========================================================================
+  app.get('/staff/assets', requireRole('chairperson', 'secretary', 'treasurer', 'auditor', 'deacon', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await entReady;
+    const assets = await q('SELECT * FROM church_assets ORDER BY id DESC LIMIT 80');
+    const canEdit = hasRole(req, 'chairperson', 'secretary', 'treasurer', 'deacon');
+    const u = req.session.user;
+
+    const body = `
+      ${eBar(req, '🏛️ ' + L(lang, 'የጋራ የቤተክርስቲያን ንብረት መዝገብ (Shared Church Assets)', 'Shared Church Assets & Inventory', 'Xaphooma Beetete Kiristaane Jajja'), '/' + u.role, lang)}
+      ${canEdit ? `
+        <div class="adm-card">
+          <form method="POST" action="/staff/assets/add?lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+            <input name="item_name" placeholder="${L(lang,'የንብረቱ ስም *','Asset Name *','Jajju Su\'ma *')}" required />
+            <input name="asset_code" placeholder="${L(lang,'ኮድ (YAYE-EQ-01)','Asset Code','Koode')}" />
+            <input type="number" name="quantity" value="1" min="1" />
+            <select name="condition"><option value="Good">Good</option><option value="Needs Repair">Needs Repair</option><option value="Damaged">Damaged</option></select>
+            <input name="assigned_to" placeholder="${L(lang,'ተረካቢ ክፍል/ሰው','Assigned To','Adhinohu')}" />
+            <button type="submit" class="btn-success">+ ${L(lang,'መዝግብ','Add Asset','Ledi')}</button>
+          </form>
+        </div>` : ''}
+      <div class="adm-card"><div class="yaye-scroll-x"><table class="adm-table">
+        <tr><th>${L(lang,'ንብረት & ኮድ','Item & Code','Jajja')}</th><th>${L(lang,'ብዛት & ሁኔታ & ተረካቢ (Edit)','Qty, Condition & Custodian','Gara')}</th>${canEdit ? '<th></th>' : ''}</tr>
+        ${assets.length ? assets.map(a => `
+          <tr>
+            <td><strong>${esc(a.item_name)}</strong><br/><small><code>${esc(a.asset_code || '-')}</code></small></td>
+            <td>
+              ${canEdit ? `
+                <form method="POST" action="/staff/assets/edit/${a.id}?lang=${lang}" style="display:flex;gap:4px;flex-wrap:wrap;margin:0;align-items:center;">
+                  <input type="number" name="quantity" value="${a.quantity}" min="0" style="width:58px;padding:3px;margin:0;" />
+                  <select name="condition" style="width:auto;padding:3px;margin:0;"><option value="Good" ${a.condition === 'Good' ? 'selected' : ''}>Good</option><option value="Needs Repair" ${a.condition === 'Needs Repair' ? 'selected' : ''}>Needs Repair</option><option value="Damaged" ${a.condition === 'Damaged' ? 'selected' : ''}>Damaged</option></select>
+                  <input name="assigned_to" value="${esc(a.assigned_to || '')}" placeholder="Assigned" style="width:110px;padding:3px;margin:0;" />
+                  <button class="adm-btn-sm adm-btn-green">Save</button>
+                </form>` : `${a.quantity} • <span class="yaye-pill yaye-pill-blue">${esc(a.condition)}</span> • ${esc(a.assigned_to || '-')}`}
+            </td>
+            ${canEdit ? `<td><form method="POST" action="/staff/assets/delete/${a.id}?lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-red">✕</button></form></td>` : ''}
+          </tr>`).join('') : `<tr><td colspan="3">-</td></tr>`}
+      </table></div></div>`;
+    res.send(renderLayout(req, { title: 'Shared Assets Registry', body }));
+  });
+
+  app.post('/staff/assets/add', requireRole('chairperson', 'secretary', 'treasurer', 'deacon'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('INSERT INTO church_assets (asset_code, item_name, quantity, condition, assigned_to) VALUES ($1,$2,$3,$4,$5)', [
+      xss(req.body.asset_code || ''), xss(req.body.item_name || ''), parseInt(req.body.quantity, 10) || 1, xss(req.body.condition || 'Good'), xss(req.body.assigned_to || '')
+    ]);
+    res.redirect(`/staff/assets?saved=1&lang=${lang}`);
+  });
+  app.post('/staff/assets/edit/:id', requireRole('chairperson', 'secretary', 'treasurer', 'deacon'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('UPDATE church_assets SET quantity=$1, condition=$2, assigned_to=$3 WHERE id=$4', [
+      parseInt(req.body.quantity, 10) || 1, xss(req.body.condition || 'Good'), xss(req.body.assigned_to || ''), req.params.id
+    ]);
+    res.redirect(`/staff/assets?saved=1&lang=${lang}`);
+  });
+  app.post('/staff/assets/delete/:id', requireRole('chairperson', 'secretary', 'treasurer', 'deacon'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('DELETE FROM church_assets WHERE id=$1', [req.params.id]);
+    res.redirect(`/staff/assets?saved=1&lang=${lang}`);
+  });
+
+  // ===========================================================================
+  // SHARED HUB D: WEEKLY DUTY ROSTER (/weekly-roster — PUBLIC VIEW + STAFF EDIT)
+  // ===========================================================================
+  app.get('/weekly-roster', async (req, res) => {
+    const lang = getActiveLang(req);
+    await entReady;
+    const rosters = await q('SELECT * FROM duty_rosters ORDER BY id DESC LIMIT 15');
+    const canEdit = hasRole(req, 'chairperson', 'secretary', 'deacon', 'elders');
+    const backHref = isStaff(req) ? '/' + req.session.user.role : '/public-hub';
+
+    const body = `
+      ${eBar(req, '📅 ' + L(lang, 'የሳምንቱ የአገልጋዮች ተረኛ ሰንጠረዥ (Shared Weekly Roster)', 'Shared Weekly Duty & Service Roster', 'Lamalate Soqqamaano Hooro'), backHref, lang)}
+      ${canEdit ? `
+        <div class="adm-card">
+          <h3 style="margin-top:0;">+ ${L(lang, 'አዲስ የሳምንት ተረኛ መዝግብ', 'Add Weekly Roster', 'Haaro Hooro Borreessi')}</h3>
+          <form method="POST" action="/weekly-roster/add?lang=${lang}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
+            <input name="service_date" placeholder="${L(lang,'ቀን (ለምሳሌ እሁድ) *','Date *','Barra *')}" required />
+            <input name="worship_leader" placeholder="${L(lang,'መድረክ መሪ','Worship Leader','Massagaanchu')}" />
+            <input name="preacher" placeholder="${L(lang,'ሰባኪ','Preacher','Lallawaanchu')}" />
+            <input name="choir_group" placeholder="${L(lang,'መዘምራን','Choir','Faarsaano')}" />
+            <input name="sound_tech" placeholder="${L(lang,'የድምፅ ባለሙያ','Sound Tech','Huuro')}" />
+            <input name="ushers" placeholder="${L(lang,'ዲያቆናት / አስተናጋጅ','Ushers / Deacons','Diyaaqoona')}" />
+            <button type="submit" class="btn-success">+ ${L(lang,'ተረኛ መዝግብ','Save Roster','Maareessi')}</button>
+          </form>
+        </div>` : ''}
+      <div class="adm-card"><div class="yaye-scroll-x"><table class="adm-table">
+        <tr><th>${L(lang,'ቀን','Date','Barra')}</th><th>${L(lang,'መድረክ መሪ','Leader','Massagaanchu')}</th><th>${L(lang,'ሰባኪ','Preacher','Lallawaanchu')}</th><th>${L(lang,'መዘምራን','Choir','Faarsaano')}</th><th>${L(lang,'ድምፅ','Sound','Huuro')}</th><th>${L(lang,'አስተናጋጅ','Ushers','Diyaaqoona')}</th>${canEdit ? '<th></th>' : ''}</tr>
+        ${rosters.length ? rosters.map(r => `<tr><td><strong>${esc(r.service_date)}</strong></td><td>${esc(r.worship_leader || '-')}</td><td>${esc(r.preacher || '-')}</td><td>${esc(r.choir_group || '-')}</td><td>${esc(r.sound_tech || '-')}</td><td>${esc(r.ushers || '-')}</td>${canEdit ? `<td><form method="POST" action="/weekly-roster/delete/${r.id}?lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-red">✕</button></form></td>` : ''}</tr>`).join('') : `<tr><td colspan="7">-</td></tr>`}
+      </table></div></div>`;
+    res.send(renderLayout(req, { title: 'Weekly Duty Roster', body }));
+  });
+
+  app.post('/weekly-roster/add', requireRole('chairperson', 'secretary', 'deacon', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('INSERT INTO duty_rosters (service_date, service_type, worship_leader, preacher, choir_group, sound_tech, ushers, created_by) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)', [
+      xss(req.body.service_date || ''), 'Sunday Service', xss(req.body.worship_leader || ''), xss(req.body.preacher || ''), xss(req.body.choir_group || ''), xss(req.body.sound_tech || ''), xss(req.body.ushers || ''), req.session.user.full_name
+    ]);
+    res.redirect(`/weekly-roster?saved=1&lang=${lang}`);
+  });
+  app.post('/weekly-roster/delete/:id', requireRole('chairperson', 'secretary', 'deacon', 'elders'), async (req, res) => {
+    const lang = getActiveLang(req);
+    await q('DELETE FROM duty_rosters WHERE id=$1', [req.params.id]);
+    res.redirect(`/weekly-roster?saved=1&lang=${lang}`);
   });
 };

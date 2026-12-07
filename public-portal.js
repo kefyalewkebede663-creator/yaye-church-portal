@@ -25,6 +25,19 @@ module.exports = function mountPublicPortal(app, ctx) {
         auditor: '/auditor', deacon: '/deacon', elders: '/elders'
     })[role] || '/';
 
+    const staffManageBar = (req, lang, targetHref, labelAm, labelEn, labelSid) => {
+        const u = req.session && req.session.user;
+        if (!u) return '';
+        return `
+          <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:linear-gradient(90deg,#1e3a8a,#b45309);color:#fff;padding:9px 14px;border-radius:12px;margin-bottom:12px;border:1px solid #fde047;">
+            <span style="font-size:0.84rem;font-weight:700;">⚙️ ${L(lang, 'በመሪነት ገብተዋል', 'Logged in as Staff', 'Massagaanchu Gara')}: <strong>${esc(u.full_name)}</strong></span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="${targetHref}?lang=${lang}" style="background:#fef08a;color:#0b192c;padding:5px 12px;border-radius:999px;font-size:0.78rem;font-weight:800;text-decoration:none;">✏️ ${L(lang, labelAm, labelEn, labelSid)}</a>
+              <a href="${roleRoute(u.role)}?lang=${lang}" style="background:rgba(255,255,255,0.2);color:#fff;padding:5px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;text-decoration:none;">📊 ${L(lang, 'የራሴ ዳሽቦርድ', 'My Dashboard', 'Umi Daashiboorde')}</a>
+            </div>
+          </div>`;
+    };
+
     const pubTabsStyle = `
       <style>
         .p-nav { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:16px; background:rgba(11,25,44,0.88); padding:10px 12px; border-radius:14px; border:1px solid rgba(212,175,55,0.45); }
@@ -200,11 +213,13 @@ module.exports = function mountPublicPortal(app, ctx) {
         const body = `
           ${pubTabsStyle}
           ${renderLangSwitcherBar(req, lang)}
+          ${staffManageBar(req, lang, "/treasurer", "በገንዘብ ያዥ ዳሽቦርድ አስተካክል", "Manage in Treasurer Dashboard", "Woxu Daashiboordera Gashshi")}
           <div class="p-nav">
             <a href="#sec-give">🎁 ${L(lang, 'ልዩ ስጦታ', 'Special Gift', 'Baxxino Aatto')}</a>
             <a href="#sec-fundraising">🏗️ ${L(lang, 'የልማት ገቢ ባር', 'Fundraising', 'Latishsha')}</a>
             <a href="#sec-pledge">🤝 ${L(lang, 'ቃል ኪዳን ግባ', 'Make Pledge', 'Qaale E\'a')}</a>
             <a href="#sec-mygiving">🧾 ${L(lang, 'የግል አስራት ታሪክ', 'My Giving', 'Uminke Aatto')}</a>
+            <a href="/my-portal?lang=${lang}" style="background:#d97706;">👤 ${L(lang, 'የግል ገጼ', 'My Portal', 'Umi Qoola')}</a>
             <a href="/?lang=${lang}" style="margin-left:auto;">🏠 ${L(lang, 'ዋና ገጽ', 'Home', 'Umi Qoola')}</a>
           </div>
           ${ok}
@@ -299,11 +314,13 @@ module.exports = function mountPublicPortal(app, ctx) {
         await ready;
         const polls = await q('SELECT * FROM church_polls WHERE is_open = TRUE ORDER BY id DESC LIMIT 10');
         const testimonies = await q('SELECT * FROM testimonies WHERE is_approved = TRUE ORDER BY id DESC LIMIT 20');
+        const repliedSugs = await q("SELECT sender_name, category, message, reply, status FROM suggestions WHERE reply IS NOT NULL AND TRIM(reply) <> '' ORDER BY id DESC LIMIT 8");
         const ok = (req.query.ok || req.query.saved) ? `<div style="background:#dcfce7;color:#166534;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:700;">✅ ${L(lang, 'በተሳካ ሁኔታ ተመዝግቧል!', 'Submitted successfully!', 'Garunni sokkamino!')}</div>` : '';
 
         const body = `
           ${pubTabsStyle}
           ${renderLangSwitcherBar(req, lang)}
+          ${staffManageBar(req, lang, "/secretary", "በጸሐፊ ዳሽቦርድ አስተካክል", "Manage in Secretary Dashboard", "Borreessaanchu Daashiboordera")}
           <div class="p-nav">
             <a href="#sec-suggest">💬 ${L(lang, 'የአስተያየት ሳጥን', 'Suggestions', 'Hedo Saaxine')}</a>
             <a href="#sec-polls">🗳️ ${L(lang, 'የድምፅ መስጫ', 'Live Polls', 'Huuro Aatto')}</a>
@@ -329,6 +346,11 @@ module.exports = function mountPublicPortal(app, ctx) {
               <button type="submit" class="btn-primary" style="width:100%;">💬 ${L(lang, 'ሀሳብ ላክ', 'Send Suggestion', 'Hedo Soyi')}</button>
             </form>
           </div>
+          ${repliedSugs.length ? `
+            <div class="p-card">
+              <h3 style="margin-top:0;">✅ ${L(lang, 'ከአመራሩ ምላሽ የተሰጣቸው አስተያየቶች', 'Leadership Responses to Suggestions', 'Massaagaanote Dawaro')}</h3>
+              ${repliedSugs.map(s => `<div style="border-left:4px solid #0d9488;background:rgba(13,148,136,0.06);padding:10px 12px;border-radius:10px;margin-bottom:8px;"><strong>${esc(s.category)}</strong>: ${esc(s.message)}<div style="margin-top:5px;color:#0f766e;font-weight:700;">↳ ${L(lang,'ምላሽ','Reply','Dawaro')}: ${esc(s.reply)}</div></div>`).join('')}
+            </div>` : ''}
 
           <div id="sec-polls" class="p-card">
             <h3 style="margin-top:0;">🗳️ ${L(lang, 'የምዕመናን ድምፅ መስጫ (Live Polls)', 'Live Church Polls', 'Amma\'naanote Huuro (Polls)')}</h3>
@@ -379,11 +401,14 @@ module.exports = function mountPublicPortal(app, ctx) {
         const body = `
           ${pubTabsStyle}
           ${renderLangSwitcherBar(req, lang)}
+          ${staffManageBar(req, lang, "/elders", "በሽማግሌዎች ዳሽቦርድ አስተካክል", "Manage in Elders Dashboard", "Cimeeyyete Daashiboordera")}
           <div class="p-nav">
             <a href="#sec-elder-req">🙏 ${L(lang, 'የጸሎት/ጉብኝት ጥያቄ', 'Pastoral Request', 'Huucatto Xa\'mo')}</a>
             <a href="#sec-fasting">🕊️ ${L(lang, 'ጾምና ጸሎት', 'Fasting Guide', 'Soomonna Huucatto')}</a>
             <a href="#sec-baptism">💧 ${L(lang, 'የጥምቀት ትምህርት', 'Baptism Class', 'Cuu\'mate Roso')}</a>
             <a href="#sec-ketena">🏘️ ${L(lang, 'ቀጠና (Cell Group)', 'Cell Groups', 'Qaxana')}</a>
+            <a href="/prayer-wall?lang=${lang}">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
+            <a href="/pastor-qa?lang=${lang}">❓ ${L(lang, 'ጥያቄና መልስ', 'Ask Pastor Q&A', 'Xa\'monna Dawaro')}</a>
             <a href="/login?role=elders&lang=${lang}" style="background:#7c3aed;">🔐 ${L(lang, 'የሽማግሌዎች መግቢያ', 'Elders Login', 'Cimeeyyete E\'o')}</a>
             <a href="/?lang=${lang}" style="margin-left:auto;">🏠 ${L(lang, 'ዋና ገጽ', 'Home', 'Umi Qoola')}</a>
           </div>
@@ -475,6 +500,7 @@ module.exports = function mountPublicPortal(app, ctx) {
         const body = `
           ${pubTabsStyle}
           ${renderLangSwitcherBar(req, lang)}
+          ${staffManageBar(req, lang, "/secretary", "በጸሐፊ ዳሽቦርድ & ID ስቱዲዮ አስተካክል", "Manage in Secretary Dashboard", "Borreessaanchu Daashiboordera")}
           <div class="p-nav">
             <a href="#sec-member">🪪 ${L(lang, 'የአባልነት ምዝገባ', 'Member Form', 'Miilimma')}</a>
             <a href="#sec-family">👨‍👩‍👧‍👦 ${L(lang, 'ቤተሰብ', 'Family', 'Maate')}</a>
@@ -628,6 +654,7 @@ module.exports = function mountPublicPortal(app, ctx) {
           ${pubTabsStyle}
           ${renderLangSwitcherBar(req, lang)}
           ${renderPublicHeroBanner({ lang, verse: esc(getVerseOfTheDay(lang)) })}
+          ${staffManageBar(req, lang, "/secretary", "በጸሐፊ ዳሽቦርድ አስተካክል", "Manage Hub Content in Secretary", "Borreessaanchu Daashiboordera")}
           <div class="p-nav">
             <a href="#hub-ann">📢 ${L(lang, 'ማስታወቂያ', 'Announcements', 'Egensiissa')}</a>
             <a href="#hub-sermons">🎧 ${L(lang, 'ስብከቶች', 'Sermons', 'Lallawa')}</a>
@@ -641,6 +668,7 @@ module.exports = function mountPublicPortal(app, ctx) {
             <a href="/verse-poster?lang=${lang}">🖼️ ${L(lang, 'ጥቅስ ፖስተር', 'Verse Poster', 'Poostere')}</a>
             <a href="/greeting-card?lang=${lang}">🎂 ${L(lang, 'ካርድ', 'Cards', 'Kaarde')}</a>
             <a href="/pastor-qa?lang=${lang}">❓ ${L(lang, 'ጥያቄና መልስ', 'Ask Pastor', 'Xa\'mo')}</a>
+            <a href="/prayer-wall?lang=${lang}">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
             <a href="/?lang=${lang}" style="margin-left:auto;">🏠 ${L(lang, 'ዋና ገጽ', 'Home', 'Umi Qoola')}</a>
           </div>
 

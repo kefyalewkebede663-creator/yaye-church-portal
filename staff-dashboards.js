@@ -54,15 +54,38 @@ module.exports = function mountStaffDashboards(app, ctx) {
             ['deacon', '🧺 5. ' + L(lang, 'ዲያቆን', 'Deacon', 'Diyaaqoona'), `/deacon?lang=${lang}`],
             ['elders', '🙏 8. ' + L(lang, 'ሽማግሌዎች', 'Elders', 'Cimeeyye'), `/elders?lang=${lang}`]
         ];
+        const isChair = user && user.role === 'chairperson';
+        const roleLinksHtml = isChair
+            ? links.map(([r, lbl, href]) => `<a href="${href}" class="yaye-pill ${r === activeRole ? 'yaye-pill-gold' : 'yaye-pill-blue'}" style="text-decoration:none;">${lbl}</a>`).join('')
+            : links.filter(([r]) => r === activeRole).map(([r, lbl, href]) => `<a href="${href}" class="yaye-pill yaye-pill-gold" style="text-decoration:none;">${lbl}</a>`).join('') +
+              `<a href="/public-hub?lang=${lang}" class="yaye-pill yaye-pill-blue" style="text-decoration:none;">📢 #10 Hub</a>` +
+              `<a href="/special-gifts?lang=${lang}" class="yaye-pill yaye-pill-blue" style="text-decoration:none;">🎁 #6 Gifts</a>` +
+              `<a href="/suggestions?lang=${lang}" class="yaye-pill yaye-pill-blue" style="text-decoration:none;">💬 #7 Polls</a>` +
+              `<a href="/elders-request?lang=${lang}" class="yaye-pill yaye-pill-blue" style="text-decoration:none;">🙏 #8 Prayer</a>` +
+              `<a href="/membership-form?lang=${lang}" class="yaye-pill yaye-pill-blue" style="text-decoration:none;">🪪 #9 Members</a>`;
+
         return `
           ${adminStyles}
           ${renderLangSwitcherBar(req, lang)}
-          <div class="no-print" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;align-items:center;background:rgba(11,25,44,0.9);padding:10px 12px;border-radius:14px;border:1px solid rgba(212,175,55,0.45);">
-            ${links.map(([r, lbl, href]) => `<a href="${href}" class="yaye-pill ${r === activeRole ? 'yaye-pill-gold' : 'yaye-pill-blue'}" style="text-decoration:none;">${lbl}</a>`).join('')}
-            <a href="/admin/search?lang=${lang}" class="yaye-pill yaye-pill-gold" style="text-decoration:none;">🔎 ${L(lang, 'ፈጣን ፍለጋ', 'Smart Search', 'Hasa')}</a>
+          <div class="no-print" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;align-items:center;background:rgba(11,25,44,0.92);padding:10px 12px;border-radius:14px;border:1px solid rgba(212,175,55,0.45);">
+            ${roleLinksHtml}
             <a href="/?lang=${lang}" class="yaye-pill yaye-pill-green" style="text-decoration:none;">🏠 ${L(lang, 'መነሻ', 'Home', 'Minu')}</a>
             <span style="margin-left:auto;color:#fde68a;font-size:0.78rem;font-weight:700;">👤 ${esc(user ? user.full_name : '')}</span>
             <a href="/logout?lang=${lang}" class="yaye-pill yaye-pill-red" style="text-decoration:none;">🚪 ${L(lang, 'ውጣ', 'Logout', 'Fuli')}</a>
+          </div>
+          <div class="no-print adm-subnav" style="background:rgba(255,255,255,0.16);padding:7px 10px;border-radius:12px;margin-bottom:12px;align-items:center;">
+            <span style="font-size:0.74rem;font-weight:800;color:#fef08a;padding:0 4px;">🤝 ${L(lang, 'የጋራ መገልገያዎች:', 'Shared Tools:', 'Xaphooma Looso:')}</span>
+            <a href="/admin/search?lang=${lang}">🔎 ${L(lang, 'ፈጣን ፍለጋ', 'Smart Search', 'Hasa')}</a>
+            <a href="/chairperson/plans?lang=${lang}">🎯 ${L(lang, 'የዓመቱ ዕቅድ', 'Annual Plans', 'Diru Mixo')}</a>
+            <a href="/staff/expense-requests?lang=${lang}">💳 ${L(lang, 'የወጪ ጥያቄ', 'Expense Requests', 'Fulo Xa\'mo')}</a>
+            <a href="/staff/minutes?lang=${lang}">📝 ${L(lang, 'ቃለ-ጉባኤ', 'Minutes', 'Qale-Gubae')}</a>
+            <a href="/staff/assets?lang=${lang}">🏛️ ${L(lang, 'ንብረት', 'Assets', 'Jajja')}</a>
+            <a href="/weekly-roster?lang=${lang}">📅 ${L(lang, 'ተረኛ', 'Roster', 'Hooro')}</a>
+            <a href="/secretary/templates?lang=${lang}">✉️ ${L(lang, 'መልዕክት ቅጾች', 'Templates', 'Sokka')}</a>
+            <a href="/library?lang=${lang}">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
+            <a href="/certificate?lang=${lang}">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
+            <a href="/prayer-wall?lang=${lang}">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
+            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
           </div>`;
     };
 
@@ -222,6 +245,9 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="/chairperson/security?lang=${lang}">🛡️ ${L(lang, 'የመግቢያ ደህንነት', 'Login Security', 'Agarooshshe')}</a>
             <a href="/chairperson/restore?lang=${lang}">♻️ ${L(lang, 'ባክአፕ መልስ', 'Backup Restore', 'Baakappe Qolli')}</a>
             <a href="/chairperson/contact-settings?lang=${lang}">📍 ${L(lang, 'አድራሻ & ካርታ', 'Contact & Map', 'Darga & Kaarta')}</a>
+            <a href="/secretary/id-cards?lang=${lang}">🪪 ${L(lang, 'ID ስቱዲዮ', 'ID Studio', 'ID Istudiyo')}</a>
+            <a href="/certificate?lang=${lang}">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
+            <a href="/secretary/documents?lang=${lang}">🗂️ ${L(lang, 'ሰነዶች', 'Documents', 'Sanadoote')}</a>
           </div>
 
           ${flagged.length ? `<div class="adm-alert-red"><strong>🚩 ${L(lang, 'የኦዲተር ማስጠንቀቂያ', 'Auditor Red-Flag Alert', 'Odiiteru Qorqorro')} (${flagged.length}):</strong><ul style="margin:6px 0 0;padding-left:18px;">${flagged.map(f => `<li>#${f.id} (${esc(f.category)} — ${money(f.amount)} ETB): ${esc(f.auditor_note || '')}</li>`).join('')}</ul></div>` : ''}
@@ -455,7 +481,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
             </form>
             <div class="adm-table-wrap"><table class="adm-table">
               <tr><th>ID</th><th>${L(lang,'ስም','Name','Su\'ma')}</th><th>${L(lang,'ስልክ','Phone','Bilbila')}</th><th>${L(lang,'ሁኔታ & ቀጠና','Status & Ketena','Gara & Qaxana')}</th><th>ID</th></tr>
-              ${members.map(m => `<tr><td><code>${esc(m.member_code)}</code></td><td><strong>${esc(m.full_name)}</strong></td><td>${esc(m.phone || '-')}</td><td><form method="POST" action="/secretary/edit-member/${m.id}?lang=${lang}" style="display:flex;gap:4px;margin:0;"><select name="status" style="padding:3px;width:auto;margin:0;"><option value="Active" ${m.status === 'Active' ? 'selected' : ''}>Active</option><option value="Transferred" ${m.status === 'Transferred' ? 'selected' : ''}>Transferred</option><option value="Inactive" ${m.status === 'Inactive' ? 'selected' : ''}>Inactive</option></select><input name="cell_group" value="${esc(m.cell_group || '')}" style="width:70px;padding:3px;margin:0;" /><button class="adm-btn-sm adm-btn-green">${L(lang,'አስቀምጥ','Save','Qixxeessi')}</button></form></td><td><a href="/member-card/${encodeURIComponent(m.member_code)}?lang=${lang}" class="adm-btn-sm adm-btn-blue">🪪 ID</a></td></tr>`).join('')}
+              ${members.map(m => `<tr><td><code>${esc(m.member_code)}</code></td><td colspan="3"><form method="POST" action="/secretary/edit-member/${m.id}?lang=${lang}" style="display:flex;gap:4px;flex-wrap:wrap;margin:0;align-items:center;"><input name="full_name" value="${esc(m.full_name)}" style="width:140px;padding:3px 6px;margin:0;" required /><input name="phone" value="${esc(m.phone || '')}" placeholder="Phone" style="width:105px;padding:3px 6px;margin:0;" /><input name="ministry" value="${esc(m.ministry || '')}" placeholder="Ministry" style="width:105px;padding:3px 6px;margin:0;" /><input name="cell_group" value="${esc(m.cell_group || '')}" placeholder="Ketena" style="width:70px;padding:3px 6px;margin:0;" /><select name="status" style="padding:3px;width:auto;margin:0;"><option value="Active" ${m.status === 'Active' ? 'selected' : ''}>Active</option><option value="Transferred" ${m.status === 'Transferred' ? 'selected' : ''}>Transferred</option><option value="Inactive" ${m.status === 'Inactive' ? 'selected' : ''}>Inactive</option></select><button class="adm-btn-sm adm-btn-green">${L(lang,'አስቀምጥ','Save','Qixxeessi')}</button></form></td><td style="display:flex;gap:4px;"><a href="/member-card/${encodeURIComponent(m.member_code)}?lang=${lang}" class="adm-btn-sm adm-btn-blue">🪪 ID</a><form method="POST" action="/secretary/delete-member/${m.id}?lang=${lang}" style="margin:0;" onsubmit="return confirm('Delete member?');"><button class="adm-btn-sm adm-btn-red">✕</button></form></td></tr>`).join('')}
             </table></div>
           </div>
 
@@ -565,7 +591,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
                 <input class="adm-input" name="preacher" placeholder="${L(lang,'ሰባኪ','Preacher','Lallawaanchu')}" />
                 <button class="adm-btn-sm adm-btn-green">+ ${L(lang,'ተረኛ','Add Roster','Ledi')}</button>
               </form>
-              <table class="adm-table"><tr><th>${L(lang,'አስተያየት','Suggestion','Hedo')}</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th></tr>${suggestions.map(s => `<tr><td><strong>${esc(s.sender_name)}</strong>: ${esc(s.message)}</td><td><form method="POST" action="/secretary/reply-suggestion/${s.id}?lang=${lang}" style="margin:0;"><select name="status" style="width:auto;padding:2px;margin:0;"><option value="New" ${s.status === 'New' ? 'selected' : ''}>New</option><option value="Reviewed" ${s.status === 'Reviewed' ? 'selected' : ''}>Reviewed</option><option value="Action Taken" ${s.status === 'Action Taken' ? 'selected' : ''}>Action Taken</option></select><button class="adm-btn-sm adm-btn-blue">OK</button></form></td></tr>`).join('')}</table>
+              <table class="adm-table"><tr><th>${L(lang,'አስተያየት','Suggestion','Hedo')}</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th></tr>${suggestions.map(s => `<tr><td><strong>${esc(s.sender_name)}</strong>: ${esc(s.message)}</td><td><form method="POST" action="/secretary/reply-suggestion/${s.id}?lang=${lang}" style="display:flex;gap:4px;flex-wrap:wrap;margin:0;"><input name="reply" value="${esc(s.reply || '')}" placeholder="${L(lang,'ምላሽ ይጻፉ...','Write reply...','Dawaro...')}" style="width:140px;padding:3px;margin:0;" /><select name="status" style="width:auto;padding:2px;margin:0;"><option value="New" ${s.status === 'New' ? 'selected' : ''}>New</option><option value="Reviewed" ${s.status === 'Reviewed' ? 'selected' : ''}>Reviewed</option><option value="Action Taken" ${s.status === 'Action Taken' ? 'selected' : ''}>Action Taken</option></select><button class="adm-btn-sm adm-btn-blue">Save</button></form></td></tr>`).join('')}</table>
             </div>
           </div>`;
         res.send(renderLayout(req, { title: L(lang, 'ጸሐፊ ዳሽቦርድ', 'Secretary Dashboard', 'Borreessaanchu Daashiboorde'), body }));
@@ -573,7 +599,16 @@ module.exports = function mountStaffDashboards(app, ctx) {
 
     app.post('/secretary/edit-member/:id', requireRole('secretary', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
-        await q('UPDATE members SET status=$1, cell_group=$2 WHERE id=$3', [xss(req.body.status || 'Active'), xss(req.body.cell_group || ''), req.params.id]);
+        await q('UPDATE members SET full_name=COALESCE(NULLIF($1,\'\'),full_name), phone=$2, ministry=$3, cell_group=$4, status=$5 WHERE id=$6', [
+            xss(req.body.full_name || ''), xss(req.body.phone || ''), xss(req.body.ministry || ''), xss(req.body.cell_group || ''), xss(req.body.status || 'Active'), req.params.id
+        ]);
+        await logActivity(req, 'EDIT_MEMBER', `Updated member #${req.params.id}`);
+        res.redirect(`/secretary?saved=1&lang=${lang}`);
+    });
+    app.post('/secretary/delete-member/:id', requireRole('secretary', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        await q('DELETE FROM members WHERE id=$1', [req.params.id]);
+        await logActivity(req, 'DELETE_MEMBER', `Deleted member #${req.params.id}`);
         res.redirect(`/secretary?saved=1&lang=${lang}`);
     });
     app.post('/secretary/announcement', requireRole('secretary', 'chairperson'), async (req, res) => {
@@ -596,7 +631,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
     });
     app.post('/secretary/reply-suggestion/:id', requireRole('secretary', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
-        await q('UPDATE suggestions SET status=$1, is_read=TRUE WHERE id=$2', [xss(req.body.status || 'Reviewed'), req.params.id]);
+        await q('UPDATE suggestions SET status=$1, reply=$2, is_read=TRUE WHERE id=$3', [xss(req.body.status || 'Reviewed'), xss(req.body.reply || ''), req.params.id]);
         res.redirect(`/secretary?saved=1&lang=${lang}`);
     });
 
@@ -615,6 +650,8 @@ module.exports = function mountStaffDashboards(app, ctx) {
         const pledges = await q('SELECT * FROM member_pledges ORDER BY id DESC LIMIT 40');
         const expReqs = await q('SELECT * FROM expense_requests ORDER BY id DESC LIMIT 20');
         const charity = await q('SELECT * FROM charity_aid ORDER BY id DESC LIMIT 20');
+        const volunteers = await q('SELECT * FROM volunteer_signups ORDER BY id DESC LIMIT 15');
+        const deaconOffers = await q('SELECT * FROM deacon_offerings ORDER BY id DESC LIMIT 15');
         const inc = Number((await qOne("SELECT COALESCE(SUM(amount),0) AS s FROM finance_records WHERE tx_type='Income'"))?.s || 0);
         const exp = Number((await qOne("SELECT COALESCE(SUM(amount),0) AS s FROM finance_records WHERE tx_type='Expense'"))?.s || 0);
         const budgets = await getBudgetComparison(month);
@@ -630,6 +667,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="#tr-charity">❤️ ${L(lang, 'በጎ አድራጎት', 'Charity', 'Kaa\'lo')}</a>
             <a href="/treasurer/payroll?lang=${lang}">💼 ${L(lang, 'ደመወዝ & Payslip', 'Staff Payroll', 'Mindaa')}</a>
             <a href="/treasurer/annual-report?lang=${lang}">📑 ${L(lang, 'ዓመታዊ ሪፖርት PDF', 'Annual Statement PDF', 'Diru Rippoorte')}</a>
+            <a href="/secretary/documents?lang=${lang}">🗂️ ${L(lang, 'ሰነዶች ካዝና', 'Documents', 'Sanadoote')}</a>
           </div>
 
           <div class="yaye-stats-row">
@@ -737,12 +775,27 @@ module.exports = function mountStaffDashboards(app, ctx) {
                     <td><strong>${esc(eth.date)}</strong></td>
                     <td><small>${esc(eth.time)}</small></td>
                     <td><span class="yaye-pill ${r.tx_type === 'Income' ? 'yaye-pill-green' : 'yaye-pill-red'}">${r.tx_type === 'Income' ? L(lang, 'ገቢ', 'Income', 'Eo') : L(lang, 'ወጪ', 'Expense', 'Fulo')}</span></td>
-                    <td>${esc(r.category)}<br/><small>${esc(r.payer_or_payee || '')}</small></td>
-                    <td><strong>${money(r.amount)}</strong></td>
+                    <td colspan="2">
+                      ${(!r.verified_by_auditor || req.session.user.role === 'chairperson') ? `
+                        <form method="POST" action="/treasurer/edit-record/${r.id}?lang=${lang}" style="display:flex;gap:4px;flex-wrap:wrap;margin:0;align-items:center;">
+                          <input name="category" value="${esc(r.category)}" style="width:110px;padding:3px;margin:0;" required />
+                          <input type="number" step="0.01" name="amount" value="${r.amount}" style="width:88px;padding:3px;margin:0;" required />
+                          <input name="payer_or_payee" value="${esc(r.payer_or_payee || '')}" placeholder="Name" style="width:95px;padding:3px;margin:0;" />
+                          <button class="adm-btn-sm adm-btn-green">💾</button>
+                        </form>` : `${esc(r.category)} — <strong>${money(r.amount)}</strong><br/><small>${esc(r.payer_or_payee || '')}</small>`}
+                    </td>
                     <td>${r.flagged_by_auditor ? '🚩 Flagged' : (r.verified_by_auditor ? '✓ Verified' : 'Pending')}</td>
-                    <td><a href="/finance/receipt/${r.id}?lang=${lang}" class="adm-btn-sm adm-btn-purple">🧾 ${L(lang,'ደረሰኝ','Receipt','Risiite')}</a></td>
+                    <td style="display:flex;gap:4px;flex-wrap:wrap;">
+                      <a href="/finance/receipt/${r.id}?lang=${lang}" class="adm-btn-sm adm-btn-purple">🧾 ${L(lang,'ደረሰኝ','Receipt','Risiite')}</a>
+                      ${(!r.verified_by_auditor || req.session.user.role === 'chairperson') ? `<form method="POST" action="/treasurer/delete-record/${r.id}?lang=${lang}" style="margin:0;" onsubmit="return confirm('Delete record?');"><button class="adm-btn-sm adm-btn-red">✕</button></form>` : ''}
+                    </td>
                   </tr>`;
               }).join('')}
+            </table></div>
+            <h3 style="margin-top:20px;">🧺 ${L(lang, 'በዲያቆናት የተቆጠሩ የሳምንት መባዎች (Deacon Cross-View)', 'Deacon Counted Offerings (Cross-View)', 'Diyaaqoona Kiirino Aatto')}</h3>
+            <div class="adm-table-wrap"><table class="adm-table">
+              <tr><th>📅 ${L(lang,'ቀን & ሰዓት','Eth. Date & Time','Barra & Saate')}</th><th>${L(lang,'ፕሮግራም','Service','Prograame')}</th><th>${L(lang,'ጥሬ + ዲጂታል','Cash + Digital','Xaphooma')}</th><th>${L(lang,'ቆጣሪ','Counted By','Kiirinohu')}</th></tr>
+              ${deaconOffers.length ? deaconOffers.map(o => { const eth = formatRecordEthDateTime(o, lang); return `<tr><td><strong>${esc(eth.date)}</strong> <small>${esc(eth.time)}</small></td><td>${esc(o.service_type)}</td><td><strong>${money(Number(o.cash_amount) + Number(o.digital_amount))} ETB</strong></td><td>${esc(o.counted_by)}</td></tr>`; }).join('') : '<tr><td colspan="4">-</td></tr>'}
             </table></div>
           </div>`;
         res.send(renderLayout(req, { title: L(lang, 'ገንዘብ ያዥ ዳሽቦርድ', 'Treasurer Dashboard', 'Woxu Amadaanchu'), body }));
@@ -762,6 +815,26 @@ module.exports = function mountStaffDashboards(app, ctx) {
         res.redirect(`/treasurer?saved=1&lang=${lang}`);
     });
 
+    app.post('/treasurer/edit-record/:id', requireRole('treasurer', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        const rec = await qOne('SELECT verified_by_auditor FROM finance_records WHERE id=$1', [req.params.id]);
+        if (rec && (!rec.verified_by_auditor || req.session.user.role === 'chairperson')) {
+            await q('UPDATE finance_records SET category=$1, amount=$2, payer_or_payee=$3 WHERE id=$4', [
+                xss(req.body.category || ''), parseFloat(req.body.amount) || 0, xss(req.body.payer_or_payee || ''), req.params.id
+            ]);
+            await logActivity(req, 'EDIT_FINANCE', `Updated finance #${req.params.id}`);
+        }
+        res.redirect(`/treasurer?saved=1&lang=${lang}`);
+    });
+    app.post('/treasurer/delete-record/:id', requireRole('treasurer', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        const rec = await qOne('SELECT verified_by_auditor FROM finance_records WHERE id=$1', [req.params.id]);
+        if (rec && (!rec.verified_by_auditor || req.session.user.role === 'chairperson')) {
+            await q('DELETE FROM finance_records WHERE id=$1', [req.params.id]);
+            await logActivity(req, 'DELETE_FINANCE', `Deleted finance #${req.params.id}`);
+        }
+        res.redirect(`/treasurer?saved=1&lang=${lang}`);
+    });
     app.post('/treasurer/budget', requireRole('treasurer', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
         await q(`INSERT INTO monthly_budgets (budget_month, category, planned_amount, created_by) VALUES ($1,$2,$3,$4) ON CONFLICT (budget_month, category) DO UPDATE SET planned_amount = EXCLUDED.planned_amount`, [xss(req.body.budget_month || currentMonthStr()), xss(req.body.category || ''), parseFloat(req.body.planned_amount) || 0, req.session.user.full_name]);
@@ -801,7 +874,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
           <div class="adm-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <h2 style="margin:0;">🔍 ${L(lang, 'የውስጥ ኦዲተር ዳሽቦርድ', 'Internal Auditor Dashboard', 'Giddoyidi Odiitera Daashiboorde')}</h2>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/chairperson/monthly-report?lang=${lang}" class="adm-btn-sm adm-btn-purple">📄 ${L(lang, 'ወርሃዊ ሪፖርት', 'Monthly Report', 'Aganu Rippoorte')}</a> <a href="/treasurer/annual-report?lang=${lang}" class="adm-btn-sm adm-btn-blue">📑 ${L(lang, 'ዓመታዊ ሪፖርት PDF', 'Annual Statement', 'Diru Rippoorte')}</a> <a href="/treasurer/payroll?lang=${lang}" class="adm-btn-sm adm-btn-green">💼 ${L(lang, 'የደመወዝ ኦዲት', 'Payroll Audit', 'Mindaa Odiite')}</a></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/chairperson/monthly-report?lang=${lang}" class="adm-btn-sm adm-btn-purple">📄 ${L(lang, 'ወርሃዊ ሪፖርት', 'Monthly Report', 'Aganu Rippoorte')}</a> <a href="/treasurer/annual-report?lang=${lang}" class="adm-btn-sm adm-btn-blue">📑 ${L(lang, 'ዓመታዊ ሪፖርት PDF', 'Annual Statement', 'Diru Rippoorte')}</a> <a href="/treasurer/payroll?lang=${lang}" class="adm-btn-sm adm-btn-green">💼 ${L(lang, 'የደመወዝ ኦዲት', 'Payroll Audit', 'Mindaa Odiite')}</a> <a href="/secretary/documents?lang=${lang}" class="adm-btn-sm adm-btn-amber">🗂️ ${L(lang, 'ሰነዶች', 'Documents', 'Sanadoote')}</a></div>
             </div>
             <div class="adm-table-wrap"><table class="adm-table">
               <tr><th>📅 ${L(lang,'የኢትዮጵያ ቀን & ሰዓት','Eth. Date & Time','Itiyophiyu Barrinna Saate')}</th><th>${L(lang,'ዓይነት & ምድብ','Type & Category','Dana & Gosa')}</th><th>ETB</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th><th>${L(lang,'እርምጃ','Action','Looso')}</th></tr>
@@ -937,7 +1010,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
                 <tr><th>📅 ${L(lang,'የኢትዮጵያ ቀን','Eth. Date','Itiyophiyu Barra')}</th><th>🕒 ${L(lang,'ሰዓት','Time','Saate')}</th><th>${L(lang,'ፕሮግራም','Service','Prograame')}</th><th>${L(lang,'ድምር (ETB)','Total (ETB)','Xaphooma')}</th><th>${L(lang,'ቆጣሪ','By','Kiirinohu')}</th></tr>
                 ${offerings.map(o => {
                   const eth = formatRecordEthDateTime(o, lang);
-                  return `<tr><td><strong>${esc(eth.date)}</strong></td><td><small>${esc(eth.time)}</small></td><td>${esc(o.service_type)}</td><td><strong>${money(Number(o.cash_amount) + Number(o.digital_amount))}</strong></td><td>${esc(o.counted_by)}</td></tr>`;
+                  return `<tr><td><strong>${esc(eth.date)}</strong></td><td><small>${esc(eth.time)}</small></td><td>${esc(o.service_type)}</td><td><form method="POST" action="/deacon/edit-offering/${o.id}?lang=${lang}" style="display:flex;gap:3px;margin:0;align-items:center;"><input type="number" step="0.01" name="cash_amount" value="${o.cash_amount}" style="width:74px;padding:3px;margin:0;" /><input type="number" step="0.01" name="digital_amount" value="${o.digital_amount}" style="width:68px;padding:3px;margin:0;" /><button class="adm-btn-sm adm-btn-green">💾</button></form></td><td style="display:flex;gap:4px;align-items:center;"><span>${esc(o.counted_by)}</span><form method="POST" action="/deacon/delete-offering/${o.id}?lang=${lang}" style="margin:0;" onsubmit="return confirm('Delete?');"><button class="adm-btn-sm adm-btn-red">✕</button></form></td></tr>`;
                 }).join('')}
               </table></div>
             </div>
@@ -948,7 +1021,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
                 <tr><th>📅 ${L(lang,'ቀን & ሰዓት','Eth. Date & Time','Barra & Saate')}</th><th>${L(lang,'አዋቂ','Adults','Geerru')}</th><th>${L(lang,'ወጣት','Youth','Wedella')}</th><th>${L(lang,'ሕፃናት','Kids','Ooso')}</th><th>${L(lang,'ጠቅላላ','Total','Xaphooma')}</th></tr>
                 ${attendance.map(a => {
                   const eth = formatRecordEthDateTime(a, lang);
-                  return `<tr><td><strong>${esc(eth.date)}</strong><br/><small>🕒 ${esc(eth.time)}</small></td><td>${a.adults}</td><td>${a.youth}</td><td>${a.children}</td><td><strong>${a.total_count}</strong></td></tr>`;
+                  return `<tr><td><strong>${esc(eth.date)}</strong><br/><small>🕒 ${esc(eth.time)}</small></td><td colspan="3"><form method="POST" action="/deacon/edit-attendance/${a.id}?lang=${lang}" style="display:flex;gap:3px;margin:0;align-items:center;"><input type="number" name="adults" value="${a.adults}" style="width:46px;padding:2px;margin:0;" /><input type="number" name="youth" value="${a.youth}" style="width:46px;padding:2px;margin:0;" /><input type="number" name="children" value="${a.children}" style="width:46px;padding:2px;margin:0;" /><button class="adm-btn-sm adm-btn-blue">💾</button></form></td><td style="display:flex;gap:4px;align-items:center;"><strong>${a.total_count}</strong><form method="POST" action="/deacon/delete-attendance/${a.id}?lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-red">✕</button></form></td></tr>`;
                 }).join('')}
               </table></div>
             </div>
@@ -986,6 +1059,13 @@ module.exports = function mountStaffDashboards(app, ctx) {
               <button class="adm-btn-sm adm-btn-red" style="height:36px;">+ ${L(lang,'መዝግብ','Record','Borreessi')}</button>
             </form>
             <table class="adm-table"><tr><th>${L(lang,'ቀን','Date','Barra')}</th><th>${L(lang,'ተረጂ','Recipient','Kaa\'lamannohu')}</th><th>${L(lang,'ዓይነት','Type','Gosa')}</th><th>ETB</th></tr>${charity.map(c => `<tr><td>${esc(String(c.aid_date || '').slice(0, 10))}</td><td><strong>${esc(c.recipient_name)}</strong></td><td>${esc(c.category)}</td><td>${money(c.amount)}</td></tr>`).join('')}</table>
+          </div>
+          <div class="adm-card">
+            <h3>🤝 ${L(lang, 'የበጎ ፈቃድ አገልጋዮች (አስተናጋጅና መዘምራን ማጽደቂያ)', 'Volunteer Sign-Ups (Deacon Review)', 'Soqqamaano Kaajjisha')} (${volunteers.length})</h3>
+            <div class="adm-table-wrap"><table class="adm-table">
+              <tr><th>${L(lang,'ስም & ስልክ','Name & Phone','Su\'ma')}</th><th>${L(lang,'ዘርፍ','Ministry','Soqqansho')}</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th><th></th></tr>
+              ${volunteers.length ? volunteers.map(v => `<tr><td><strong>${esc(v.full_name)}</strong> (${esc(v.phone || '-')})</td><td>${esc(v.ministry)}</td><td><span class="yaye-pill ${v.status === 'Approved' ? 'yaye-pill-green' : 'yaye-pill-gold'}">${esc(v.status)}</span></td><td>${v.status !== 'Approved' ? `<form method="POST" action="/volunteers/approve/${v.id}?back=/deacon&lang=${lang}" style="margin:0;"><button class="adm-btn-sm adm-btn-green">✓</button></form>` : '✓'}</td></tr>`).join('') : '<tr><td colspan="4">-</td></tr>'}
+            </table></div>
           </div>`;
         res.send(renderLayout(req, { title: L(lang, 'ዲያቆናት ዳሽቦርድ', 'Deacons Dashboard', 'Diyaaqoona Daashiboorde'), body }));
     });
@@ -1020,6 +1100,28 @@ module.exports = function mountStaffDashboards(app, ctx) {
     // =========================================================================
     // DASHBOARD #8 (STAFF): ELDERS (/elders — 100% Trilingual)
     // =========================================================================
+    app.post('/deacon/edit-offering/:id', requireRole('deacon', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        await q('UPDATE deacon_offerings SET cash_amount=$1, digital_amount=$2 WHERE id=$3', [parseFloat(req.body.cash_amount) || 0, parseFloat(req.body.digital_amount) || 0, req.params.id]);
+        res.redirect(`/deacon?saved=1&lang=${lang}`);
+    });
+    app.post('/deacon/delete-offering/:id', requireRole('deacon', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        await q('DELETE FROM deacon_offerings WHERE id=$1', [req.params.id]);
+        res.redirect(`/deacon?saved=1&lang=${lang}`);
+    });
+    app.post('/deacon/edit-attendance/:id', requireRole('deacon', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        const a = parseInt(req.body.adults, 10) || 0, y = parseInt(req.body.youth, 10) || 0, c = parseInt(req.body.children, 10) || 0;
+        await q('UPDATE service_attendance SET adults=$1, youth=$2, children=$3, total_count=$1+$2+$3+COALESCE(new_guests,0) WHERE id=$4', [a, y, c, req.params.id]);
+        res.redirect(`/deacon?saved=1&lang=${lang}`);
+    });
+    app.post('/deacon/delete-attendance/:id', requireRole('deacon', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        await q('DELETE FROM service_attendance WHERE id=$1', [req.params.id]);
+        res.redirect(`/deacon?saved=1&lang=${lang}`);
+    });
+
     app.get('/elders', requireRole('elders', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
         await ready;
@@ -1049,7 +1151,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <h2>🙏 ${L(lang, 'የሽማግሌዎች ዳሽቦርድ — የጸሎትና ጉብኝት ክትትል', 'Elders Council — Pastoral Care & Prayer', 'Cimeeyyete Daashiboorde — Huucatto Harunsa')}</h2>
             <div class="adm-table-wrap"><table class="adm-table">
               <tr><th>${L(lang,'ጠያቂ','Requester','Xa\'minohu')}</th><th>${L(lang,'ጥያቄ','Details','Xa\'mo')}</th><th>${L(lang,'ኃላፊ ሽማግሌ & ማስታወሻ','Assigned Elder & Notes','Cimeessunna Xawishsha')}</th></tr>
-              ${requests.map(r => `<tr><td><strong>${esc(r.requester_name)}</strong><br/><small>📞 ${esc(r.phone || '-')}</small><br/><span class="yaye-pill ${r.status === 'Completed' ? 'yaye-pill-green' : 'yaye-pill-gold'}">${esc(r.status)}</span></td><td><strong>${esc(r.request_type)}</strong><br/>${esc(r.details)}</td><td><form method="POST" action="/elders/update/${r.id}?lang=${lang}" style="margin:0;"><input class="adm-input" name="assigned_elder" value="${esc(r.assigned_elder || '')}" placeholder="${L(lang,'ኃላፊ ሽማግሌ','Assigned Elder','Cimeessa')}" style="padding:4px;" /><textarea class="adm-input" name="elder_notes" rows="2" placeholder="${L(lang,'ሚስጥራዊ ማስታወሻ','Private Notes','Maaxamino Xawishsha')}" style="padding:4px;">${esc(r.elder_notes || '')}</textarea><select name="status" style="width:auto;padding:3px;margin:0;"><option value="Open" ${r.status === 'Open' ? 'selected' : ''}>Open</option><option value="In Progress" ${r.status === 'In Progress' ? 'selected' : ''}>In Progress</option><option value="Completed" ${r.status === 'Completed' ? 'selected' : ''}>Completed</option></select> <button class="adm-btn-sm adm-btn-green">${L(lang,'አስቀምጥ','Save','Qixxeessi')}</button></form></td></tr>`).join('')}
+              ${requests.map(r => `<tr><td><strong>${esc(r.requester_name)}</strong><br/><small>📞 ${esc(r.phone || '-')}</small><br/><span class="yaye-pill ${r.status === 'Completed' ? 'yaye-pill-green' : 'yaye-pill-gold'}">${esc(r.status)}</span></td><td><strong>${esc(r.request_type)}</strong><br/>${esc(r.details)}</td><td><form method="POST" action="/elders/update/${r.id}?lang=${lang}" style="margin:0;"><input class="adm-input" name="assigned_elder" value="${esc(r.assigned_elder || '')}" placeholder="${L(lang,'ኃላፊ ሽማግሌ','Assigned Elder','Cimeessa')}" style="padding:4px;" /><textarea class="adm-input" name="elder_notes" rows="2" placeholder="${L(lang,'ሚስጥራዊ ማስታወሻ','Private Notes','Maaxamino Xawishsha')}" style="padding:4px;">${esc(r.elder_notes || '')}</textarea><select name="status" style="width:auto;padding:3px;margin:0;"><option value="Open" ${r.status === 'Open' ? 'selected' : ''}>Open</option><option value="In Progress" ${r.status === 'In Progress' ? 'selected' : ''}>In Progress</option><option value="Completed" ${r.status === 'Completed' ? 'selected' : ''}>Completed</option></select> <button class="adm-btn-sm adm-btn-green">${L(lang,'አስቀምጥ','Save','Qixxeessi')}</button></form><form method="POST" action="/elders/delete/${r.id}?lang=${lang}" style="margin-top:4px;" onsubmit="return confirm('Delete request?');"><button class="adm-btn-sm adm-btn-red">🗑️ ${L(lang,'አጥፋ','Delete','Huni')}</button></form></td></tr>`).join('')}
             </table></div>
           </div>
 
@@ -1101,6 +1203,11 @@ module.exports = function mountStaffDashboards(app, ctx) {
         await q('UPDATE elders_requests SET status=$1, assigned_elder=$2, elder_notes=$3 WHERE id=$4', [
             xss(req.body.status || 'Open'), xss(req.body.assigned_elder || ''), xss(req.body.elder_notes || ''), req.params.id
         ]);
+        res.redirect(`/elders?saved=1&lang=${lang}`);
+    });
+    app.post('/elders/delete/:id', requireRole('elders', 'chairperson'), async (req, res) => {
+        const lang = getActiveLang(req);
+        await q('DELETE FROM elders_requests WHERE id=$1', [req.params.id]);
         res.redirect(`/elders?saved=1&lang=${lang}`);
     });
 };
