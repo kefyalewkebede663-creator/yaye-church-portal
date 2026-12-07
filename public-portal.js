@@ -116,7 +116,7 @@ module.exports = function mountPublicPortal(app, ctx) {
         const body = `
           ${renderLangSwitcherBar(req, lang)}
           ${renderPublicHeroBanner({ lang, verse: esc(getVerseOfTheDay(lang)), stats })}
-          <div class="hub-grid">${gridHtml}</div>`;
+          <div class="hub-grid">${gridHtml}</div>${ctx.renderChurchContactCard ? ctx.renderChurchContactCard(lang) : ""}`;
         res.send(renderLayout(req, { title: t(lang, 'churchName'), body }));
     });
 
@@ -162,10 +162,12 @@ module.exports = function mountPublicPortal(app, ctx) {
             await ready;
             const user = await qOne('SELECT * FROM staff_users WHERE role = $1 AND LOWER(username) = LOWER($2)', [role, username]);
             if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+                if (ctx.recordLoginAttempt) await ctx.recordLoginAttempt(req, role, username, false, 'Wrong credentials');
                 return res.redirect(`/login?role=${encodeURIComponent(role)}&err=1&lang=${lang}`);
             }
             req.session.user = { id: user.id, role: user.role, username: user.username, full_name: user.full_name };
             await logActivity(req, 'LOGIN', `Role ${user.role} logged in`);
+            if (ctx.recordLoginAttempt) await ctx.recordLoginAttempt(req, user.role, user.username, true, 'OK');
             res.redirect(`${roleRoute(user.role)}?lang=${lang}`);
         } catch (_) { res.redirect(`/login?role=${encodeURIComponent(role)}&err=1&lang=${lang}`); }
     });
@@ -306,6 +308,7 @@ module.exports = function mountPublicPortal(app, ctx) {
             <a href="#sec-suggest">💬 ${L(lang, 'የአስተያየት ሳጥን', 'Suggestions', 'Hedo Saaxine')}</a>
             <a href="#sec-polls">🗳️ ${L(lang, 'የድምፅ መስጫ', 'Live Polls', 'Huuro Aatto')}</a>
             <a href="#sec-testimonies">🙌 ${L(lang, 'የምስክርነት ግድግዳ', 'Testimonies', 'Naqaasha')}</a>
+            <a href="/pastor-qa?lang=${lang}">❓ ${L(lang, 'መጋቢውን ጠይቅ (Q&A)', 'Ask Pastor Q&A', 'Qullaawu Xa\'mo')}</a>
             <a href="/?lang=${lang}" style="margin-left:auto;">🏠 ${L(lang, 'ዋና ገጽ', 'Home', 'Umi Qoola')}</a>
           </div>
           ${ok}
@@ -478,6 +481,7 @@ module.exports = function mountPublicPortal(app, ctx) {
             <a href="#sec-kids">🧒 ${L(lang, 'ሰንበት ት/ቤት', 'Sunday School', 'Sambatu Roso')}</a>
             <a href="#sec-volunteer">🤝 ${L(lang, 'በጎ ፈቃደኛ', 'Volunteer', 'Soqqamaanchu')}</a>
             <a href="#sec-letter">✉️ ${L(lang, 'ሸኚ ደብዳቤ', 'Transfer Letter', 'Sokka')}</a>
+            <a href="/my-portal?lang=${lang}" style="background:#d97706;">👤 ${L(lang, 'የግል ፕሮፋይሌ (My Portal)', 'My Portal', 'Umi Pirofaayile')}</a>
             <a href="/?lang=${lang}" style="margin-left:auto;">🏠 ${L(lang, 'ዋና ገጽ', 'Home', 'Umi Qoola')}</a>
           </div>
           ${ok}
@@ -632,6 +636,11 @@ module.exports = function mountPublicPortal(app, ctx) {
             <a href="#hub-cal">📅 ${L(lang, 'ካላንደር', 'Calendar', 'Kalaandare')}</a>
             <a href="#hub-gallery">🖼️ ${L(lang, 'ፎቶ ጋለሪ', 'Gallery', 'Foto')}</a>
             <a href="#hub-roster">📋 ${L(lang, 'ተረኛ', 'Roster', 'Hooro')}</a>
+            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
+            <a href="/library?lang=${lang}">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
+            <a href="/verse-poster?lang=${lang}">🖼️ ${L(lang, 'ጥቅስ ፖስተር', 'Verse Poster', 'Poostere')}</a>
+            <a href="/greeting-card?lang=${lang}">🎂 ${L(lang, 'ካርድ', 'Cards', 'Kaarde')}</a>
+            <a href="/pastor-qa?lang=${lang}">❓ ${L(lang, 'ጥያቄና መልስ', 'Ask Pastor', 'Xa\'mo')}</a>
             <a href="/?lang=${lang}" style="margin-left:auto;">🏠 ${L(lang, 'ዋና ገጽ', 'Home', 'Umi Qoola')}</a>
           </div>
 
@@ -698,7 +707,8 @@ module.exports = function mountPublicPortal(app, ctx) {
             <h3 style="margin-top:0;">🏦 ${L(lang, 'የባንክ አካውንቶች', 'Bank Accounts', 'Baankete Akawunte')}</h3>
             <ul>${banks.length ? banks.map(b => `<li><strong>${esc(b.bank_name)}:</strong> ${esc(b.account_name)} — <code>${esc(b.account_number)}</code></li>`).join('') : '<li>-</li>'}</ul>
             <a href="/special-gifts?lang=${lang}" class="btn-success" style="text-decoration:none;display:inline-block;">🎁 ${L(lang, 'ልዩ ስጦታ ለመላክ →', 'Send Special Gift →', 'Baxxino Aatto Soyi →')}</a>
-          </div>`;
+          </div>
+          ${ctx.renderChurchContactCard ? ctx.renderChurchContactCard(lang) : ''}`;
         res.send(renderLayout(req, { title: L(lang, 'የህዝብ ማስታወቂያ ማዕከል', 'Public Hub', 'Egensiisunna Ma\'ikela'), body }));
     });
 

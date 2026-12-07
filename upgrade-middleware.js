@@ -26,16 +26,16 @@ const SW_JS = "const CACHE_NAME = 'yaye-church-v35-10-luxury-themes';\nself.addE
 function detectPortalKey(urlPath) {
   const p = String(urlPath || '/').toLowerCase();
   if (p === '/' || p === '') return 'home';
-  if (p.startsWith('/chairperson')) return 'chairperson';
+  if (p.startsWith('/chairperson') || p.startsWith('/admin/search')) return 'chairperson';
   if (p.startsWith('/secretary') || p.startsWith('/official-id')) return 'secretary';
   if (p.startsWith('/treasurer') || p.startsWith('/finance')) return 'treasurer';
   if (p.startsWith('/auditor')) return 'auditor';
   if (p.startsWith('/deacon') || p.startsWith('/qr-checkin')) return 'deacon';
   if (p.startsWith('/special-gifts') || p.startsWith('/fundraising') || p.startsWith('/pledges') || p.startsWith('/my-giving')) return 'gifts';
   if (p.startsWith('/suggestions') || p.startsWith('/polls') || p.startsWith('/testimonies')) return 'suggestions';
-  if (p.startsWith('/elders') || p.startsWith('/prayer-wall') || p.startsWith('/fasting-guide') || p.startsWith('/baptism-class') || p.startsWith('/cell-groups')) return 'elders';
-  if (p.startsWith('/membership-form') || p.startsWith('/families') || p.startsWith('/sunday-school') || p.startsWith('/volunteers') || p.startsWith('/transfer-letter') || p.startsWith('/member-card') || p.startsWith('/verify-member')) return 'membership';
-  if (p.startsWith('/public-hub') || p.startsWith('/sermons') || p.startsWith('/hymns') || p.startsWith('/bible-plan') || p.startsWith('/calendar') || p.startsWith('/gallery') || p.startsWith('/analytics') || p.startsWith('/weekly-roster')) return 'hub';
+  if (p.startsWith('/elders') || p.startsWith('/pastor-qa') || p.startsWith('/prayer-wall') || p.startsWith('/fasting-guide') || p.startsWith('/baptism-class') || p.startsWith('/cell-groups')) return 'elders';
+  if (p.startsWith('/membership-form') || p.startsWith('/my-portal') || p.startsWith('/families') || p.startsWith('/sunday-school') || p.startsWith('/volunteers') || p.startsWith('/transfer-letter') || p.startsWith('/member-card') || p.startsWith('/verify-member')) return 'membership';
+  if (p.startsWith('/public-hub') || p.startsWith('/live') || p.startsWith('/verse-poster') || p.startsWith('/greeting-card') || p.startsWith('/library') || p.startsWith('/sermons') || p.startsWith('/hymns') || p.startsWith('/bible-plan') || p.startsWith('/calendar') || p.startsWith('/gallery') || p.startsWith('/analytics') || p.startsWith('/weekly-roster')) return 'hub';
   if (p.startsWith('/login')) return 'login';
   if (p.startsWith('/certificate')) return 'certificate';
   return 'home';
@@ -119,6 +119,12 @@ function renderPublicHeroBanner(options = {}) {
         <button type="button" class="yaye-glass-btn" onclick="toggleYayeTheme()">🎨 ${L(lang, 'ገጽታ ቀይር', 'Theme', 'Gara Soorri')}</button>
         <a href="/prayer-wall?lang=${lang}" class="yaye-glass-btn">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
         <a href="/certificate?lang=${lang}" class="yaye-glass-btn">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
+        <a href="/my-portal?lang=${lang}" class="yaye-glass-btn">👤 ${L(lang, 'የግል ገጼ', 'My Portal', 'Umi Qoola')}</a>
+        <a href="/live?lang=${lang}" class="yaye-glass-btn">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
+        <a href="/verse-poster?lang=${lang}" class="yaye-glass-btn">🖼️ ${L(lang, 'ጥቅስ ፖስተር', 'Poster', 'Poostere')}</a>
+        <a href="/greeting-card?lang=${lang}" class="yaye-glass-btn">🎂 ${L(lang, 'ካርድ', 'Cards', 'Kaarde')}</a>
+        <a href="/library?lang=${lang}" class="yaye-glass-btn">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
+        <a href="/pastor-qa?lang=${lang}" class="yaye-glass-btn">❓ ${L(lang, 'ጥያቄና መልስ', 'Q&A', 'Xa\'mo')}</a>
         <a href="/secretary/id-cards?lang=${lang}" class="yaye-glass-btn">🪪 ${L(lang, 'የጸሐፊ ID ስቱዲዮ', 'Secretary ID Studio', 'ID Istudiyo')}</a>
         <button id="yaye-pwa-install-btn" type="button" class="yaye-glass-btn yaye-gold-btn" style="display:none;">📲 ${L(lang, 'አፕ ጫን', 'Install App', 'Appi Qiniissi')}</button>
       </div>
@@ -191,7 +197,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
   app.get('/health', (req, res) => {
     const now = getEthiopianNow();
-    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: '10-unique-home-cards-ultra-2026', timestamp: new Date().toISOString() });
+    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: 'all-20-nextgen-features-complete', timestamp: new Date().toISOString() });
   });
 
   // Interactive Prayer Wall (Elders Royal Orchid Theme)

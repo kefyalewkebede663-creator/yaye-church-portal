@@ -255,6 +255,7 @@ const ctx = { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity
 
 require('./id-card-system')(app, ctx);
 attachUpgradeRoutes(app, ctx);
+require('./enterprise-20-features')(app, ctx);
 require('./church-22-features')(app, ctx);
 require('./public-portal')(app, ctx);
 require('./staff-dashboards')(app, ctx);

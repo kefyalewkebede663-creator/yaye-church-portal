@@ -468,6 +468,7 @@ module.exports = function mountIdCardSystem(app, ctx) {
           <a href="#tab-leaders" class="id-dl-btn btn-gold" style="padding:6px 12px;font-size:0.78rem;">👑 ${L(lang, '7 መሪዎች', '7 Leaders', '7 Massaagaano')} (${leaders.length}/7)</a>
           <a href="#tab-deacons" class="id-dl-btn btn-emerald" style="padding:6px 12px;font-size:0.78rem;">🧺 ${L(lang, 'ዲያቆናት', 'Deacons', 'Diyaaqoona')} (${deacons.length})</a>
           <a href="#tab-members" class="id-dl-btn btn-royal" style="padding:6px 12px;font-size:0.78rem;">🪪 ${L(lang, 'አባላት', 'Members', 'Miilla')} (${members.length})</a>
+          <a href="/secretary/id-cards/bulk-print?group=members&lang=${lang}" class="id-dl-btn btn-gold" style="padding:6px 12px;font-size:0.78rem;">🖨️ ${L(lang, 'በA4 ብዙ ID አትም', 'Bulk A4 Sheet', 'A4 ID Attami')}</a>
           <a href="/secretary?lang=${lang}" class="id-dl-btn btn-violet" style="padding:6px 12px;font-size:0.78rem;">&larr; ${L(lang, 'ጸሐፊ ዳሽቦርድ', 'Secretary', 'Borreessaanchu')}</a>
         </div>
       </div>

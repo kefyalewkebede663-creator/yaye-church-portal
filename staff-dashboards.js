@@ -59,6 +59,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
           ${renderLangSwitcherBar(req, lang)}
           <div class="no-print" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;align-items:center;background:rgba(11,25,44,0.9);padding:10px 12px;border-radius:14px;border:1px solid rgba(212,175,55,0.45);">
             ${links.map(([r, lbl, href]) => `<a href="${href}" class="yaye-pill ${r === activeRole ? 'yaye-pill-gold' : 'yaye-pill-blue'}" style="text-decoration:none;">${lbl}</a>`).join('')}
+            <a href="/admin/search?lang=${lang}" class="yaye-pill yaye-pill-gold" style="text-decoration:none;">🔎 ${L(lang, 'ፈጣን ፍለጋ', 'Smart Search', 'Hasa')}</a>
             <a href="/?lang=${lang}" class="yaye-pill yaye-pill-green" style="text-decoration:none;">🏠 ${L(lang, 'መነሻ', 'Home', 'Minu')}</a>
             <span style="margin-left:auto;color:#fde68a;font-size:0.78rem;font-weight:700;">👤 ${esc(user ? user.full_name : '')}</span>
             <a href="/logout?lang=${lang}" class="yaye-pill yaye-pill-red" style="text-decoration:none;">🚪 ${L(lang, 'ውጣ', 'Logout', 'Fuli')}</a>
@@ -215,6 +216,12 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="#ch-minutes">📝 ${L(lang, 'ቃለ-ጉባኤ', 'Minutes', 'Qale-Gubae')}</a>
             <a href="#ch-assets">🏛️ ${L(lang, 'ንብረት', 'Assets', 'Jajja')}</a>
             <a href="#ch-banks">🏦 ${L(lang, 'ባንክ & ፓስወርድ', 'Banks & Passwords', 'Baanke & Paasworde')}</a>
+            <a href="/chairperson/plans?lang=${lang}">🎯 ${L(lang, 'የዓመቱ ዕቅድ (Kanban)', 'Annual Plans', 'Diru Mixo')}</a>
+            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ ስርጭት', 'Live Stream', 'Kallaatti')}</a>
+            <a href="/treasurer/annual-report?lang=${lang}">📑 ${L(lang, 'ዓመታዊ ሂሳብ PDF', 'Annual Finance PDF', 'Diru Woxe PDF')}</a>
+            <a href="/chairperson/security?lang=${lang}">🛡️ ${L(lang, 'የመግቢያ ደህንነት', 'Login Security', 'Agarooshshe')}</a>
+            <a href="/chairperson/restore?lang=${lang}">♻️ ${L(lang, 'ባክአፕ መልስ', 'Backup Restore', 'Baakappe Qolli')}</a>
+            <a href="/chairperson/contact-settings?lang=${lang}">📍 ${L(lang, 'አድራሻ & ካርታ', 'Contact & Map', 'Darga & Kaarta')}</a>
           </div>
 
           ${flagged.length ? `<div class="adm-alert-red"><strong>🚩 ${L(lang, 'የኦዲተር ማስጠንቀቂያ', 'Auditor Red-Flag Alert', 'Odiiteru Qorqorro')} (${flagged.length}):</strong><ul style="margin:6px 0 0;padding-left:18px;">${flagged.map(f => `<li>#${f.id} (${esc(f.category)} — ${money(f.amount)} ETB): ${esc(f.auditor_note || '')}</li>`).join('')}</ul></div>` : ''}
@@ -422,6 +429,12 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="#sec-gallery">🖼️ ${L(lang, 'ፎቶ ጋለሪ', 'Gallery', 'Foto')}</a>
             <a href="#sec-media">🎧 ${L(lang, 'ስብከት & መዝሙር', 'Sermons & Hymns', 'Lallawa & Faarso')}</a>
             <a href="#sec-ann">📢 ${L(lang, 'ማስታወቂያ & ተረኛ', 'News & Roster', 'Egensiisa & Hooro')}</a>
+            <a href="/secretary/documents?lang=${lang}">🗂️ ${L(lang, 'የሰነዶች ካዝና', 'Document Vault', 'Sanadoote')}</a>
+            <a href="/secretary/choir?lang=${lang}">🎼 ${L(lang, 'መዘምራን ክፍል', 'Choir Manager', 'Faarsaano')}</a>
+            <a href="/library?lang=${lang}">📚 ${L(lang, 'መጻሕፍት ቤት', 'E-Books Library', 'Maxaaffa')}</a>
+            <a href="/secretary/templates?lang=${lang}">✉️ ${L(lang, 'የመልዕክት ቅጾች', 'Broadcast Templates', 'Sokka Qixxo')}</a>
+            <a href="/greeting-card?lang=${lang}">🎂 ${L(lang, 'የበዓል ካርድ', 'Greeting Cards', 'Kaarde')}</a>
+            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ ስርጭት', 'Live Stream', 'Kallaatti')}</a>
           </div>
 
           <div id="sec-members" class="adm-card">
@@ -615,6 +628,8 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="#tr-pledge">🤝 ${L(lang, 'ቃል ኪዳኖች', 'Pledges', 'Qaale')}</a>
             <a href="#tr-expreq">💳 ${L(lang, 'የወጪ ጥያቄዎች', 'Expense Requests', 'Fulo Xa\'mo')}</a>
             <a href="#tr-charity">❤️ ${L(lang, 'በጎ አድራጎት', 'Charity', 'Kaa\'lo')}</a>
+            <a href="/treasurer/payroll?lang=${lang}">💼 ${L(lang, 'ደመወዝ & Payslip', 'Staff Payroll', 'Mindaa')}</a>
+            <a href="/treasurer/annual-report?lang=${lang}">📑 ${L(lang, 'ዓመታዊ ሪፖርት PDF', 'Annual Statement PDF', 'Diru Rippoorte')}</a>
           </div>
 
           <div class="yaye-stats-row">
@@ -786,7 +801,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
           <div class="adm-card">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <h2 style="margin:0;">🔍 ${L(lang, 'የውስጥ ኦዲተር ዳሽቦርድ', 'Internal Auditor Dashboard', 'Giddoyidi Odiitera Daashiboorde')}</h2>
-              <a href="/chairperson/monthly-report?lang=${lang}" class="adm-btn-sm adm-btn-purple">📄 ${L(lang, 'ወርሃዊ ሪፖርት', 'Monthly Report', 'Aganu Rippoorte')}</a>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;"><a href="/chairperson/monthly-report?lang=${lang}" class="adm-btn-sm adm-btn-purple">📄 ${L(lang, 'ወርሃዊ ሪፖርት', 'Monthly Report', 'Aganu Rippoorte')}</a> <a href="/treasurer/annual-report?lang=${lang}" class="adm-btn-sm adm-btn-blue">📑 ${L(lang, 'ዓመታዊ ሪፖርት PDF', 'Annual Statement', 'Diru Rippoorte')}</a> <a href="/treasurer/payroll?lang=${lang}" class="adm-btn-sm adm-btn-green">💼 ${L(lang, 'የደመወዝ ኦዲት', 'Payroll Audit', 'Mindaa Odiite')}</a></div>
             </div>
             <div class="adm-table-wrap"><table class="adm-table">
               <tr><th>📅 ${L(lang,'የኢትዮጵያ ቀን & ሰዓት','Eth. Date & Time','Itiyophiyu Barrinna Saate')}</th><th>${L(lang,'ዓይነት & ምድብ','Type & Category','Dana & Gosa')}</th><th>ETB</th><th>${L(lang,'ሁኔታ','Status','Gara')}</th><th>${L(lang,'እርምጃ','Action','Looso')}</th></tr>
@@ -862,6 +877,9 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="#dc-att">👥 ${L(lang, 'ተሳታፊዎች', 'Attendance', 'Afama')}</a>
             <a href="#dc-qr">📲 QR Check-In</a>
             <a href="#dc-charity">❤️ ${L(lang, 'የድሆች መርጃ', 'Charity Aid', 'Buxaanote Kaa\'lo')}</a>
+            <a href="/secretary/choir?lang=${lang}">🎼 ${L(lang, 'መዘምራን', 'Choir', 'Faarsaano')}</a>
+            <a href="/elders/care?lang=${lang}">🤝 ${L(lang, 'ሕመም/ወሊድ/ሐዘን', 'Care & Support', 'Kaa\'lo')}</a>
+            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ ስርጭት', 'Live Stream', 'Kallaatti')}</a>
           </div>
 
           <div class="adm-card" style="padding:12px 16px;">
@@ -1020,6 +1038,11 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="#el-cell">🏘️ ${L(lang, 'ቀጠናዎች & ሪፖርት', 'Cell Groups', 'Qaxana')}</a>
             <a href="#el-fast">🕊️ ${L(lang, 'ጾምና ጸሎት', 'Fasting Guide', 'Soomonna Huucatto')}</a>
             <a href="#el-test">🙌 ${L(lang, 'ምስክርነቶች', 'Testimonies', 'Naqaasha')}</a>
+            <a href="/elders/weddings?lang=${lang}">💍 ${L(lang, 'ጋብቻ & ምክር', 'Weddings', 'Adhama')}</a>
+            <a href="/elders/converts?lang=${lang}">✝️ ${L(lang, 'አዲስ አማኞች', 'New Converts', 'Haaro Amma\'naano')}</a>
+            <a href="/elders/care?lang=${lang}">🤝 ${L(lang, 'ሕመም/ወሊድ/ሐዘን', 'Care & Support', 'Kaa\'lo')}</a>
+            <a href="/pastor-qa?lang=${lang}">❓ ${L(lang, 'ጥያቄና መልስ', 'Pastor Q&A', 'Xa\'monna Dawaro')}</a>
+            <a href="/library?lang=${lang}">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
           </div>
 
           <div id="el-req" class="adm-card">
