@@ -209,7 +209,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
   app.get('/health', (req, res) => {
     const now = getEthiopianNow();
-    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: '1page-landscape-editable-5x4-certs', timestamp: new Date().toISOString() });
+    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: '1page-direct-pdf-delete-5fonts-certs', timestamp: new Date().toISOString() });
   });
 
   // Interactive Prayer Wall (Elders Royal Orchid Theme)
@@ -262,7 +262,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
     } catch (_) { res.json({ prayed_count: 1 }); }
   });
 
-  // Certificate Studio — Strict 1-Page A4 Landscape, 100% Inline Editable + 5 Backgrounds, 5 Styles, 5 Borders, 5 Shapes
+  // Certificate Studio — Zero-Cutoff 1-Page A4 Landscape PDF/PNG + Full Edit & Delete + 5 Amharic & 5 English Fonts + 5x4 Designs
   app.get('/certificate', guard('chairperson', 'secretary', 'elders'), (req, res) => {
     const lang = getActiveLang(req);
     const nowEth = getEthiopianNow();
@@ -299,7 +299,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
     const CERT_CONFIG = {
       ministry: {
-        defBg: 'bg2', defStyle: 'st1', defBorder: 'bd2', defShape: 'sh2',
+        defBg: 'bg2', defStyle: 'st1', defBorder: 'bd2', defShape: 'sh2', defAmFont: 'am2', defEnFont: 'en2',
         badge: L(lang, '★ የታማኝ አገልግሎት ክብር ሽልማት ★', '★ AWARD OF FAITHFUL MINISTRY ★', '★ AMMANAMINO SOQQANSHO GALATA ★'),
         title: L(lang, 'የአገልግሎት ምስጋና የምስክር ወረቀት', 'CERTIFICATE OF MINISTRY APPRECIATION', 'SOQQANSHOTE GALATU SARTIFIKEETE'),
         intro: L(lang, 'ይህ የክብርና የምስጋና የምስክር ወረቀት በታላቅ አክብሮት የሚበረከተው ለተከበሩ', 'This Certificate of Honor and Deep Appreciation is Proudly Presented to', 'Kuni ayirrinnyunna galatu naqaashi woraqati lowo ayirrinyiinni uyinoonnihu'),
@@ -328,7 +328,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
         icon: '🏆'
       },
       baptism: {
-        defBg: 'bg3', defStyle: 'st2', defBorder: 'bd1', defShape: 'sh4',
+        defBg: 'bg3', defStyle: 'st2', defBorder: 'bd1', defShape: 'sh4', defAmFont: 'am3', defEnFont: 'en1',
         badge: L(lang, '✦ በውኃና በመንፈስ የተወለደ የቃል ኪዳን ምስክር ✦', '✦ SACRED COVENANT OF HOLY WATER BAPTISM ✦', '✦ QULLAAWU CUU\'MATE QAALI NAQAASHA ✦'),
         title: L(lang, 'የቅዱስ ጥምቀት የምስክር ወረቀት', 'CERTIFICATE OF HOLY BAPTISM', 'QULLAAWU CUU\'MATE SARTIFIKEETE'),
         intro: L(lang, 'ይህ የቅዱስ ጥምቀት የምስክር ወረቀት በጌታችን በኢየሱስ ክርስቶስ አምነው የዳኑትን', 'This Sacred Certificate of Holy Baptism Solemnly Certifies That', 'Kuni Qullaawu Cuu\'mate Naqaashi Woraqati Mootichu Yesuusi Kiristoosi ammane gatino'),
@@ -357,7 +357,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
         icon: '🕊️'
       },
       marriage: {
-        defBg: 'bg4', defStyle: 'st3', defBorder: 'bd5', defShape: 'sh3',
+        defBg: 'bg4', defStyle: 'st3', defBorder: 'bd5', defShape: 'sh3', defAmFont: 'am5', defEnFont: 'en3',
         badge: L(lang, '✦ በእግዚአብሔር ፊት የጸና የቅዱስ ጋብቻ ቃል ኪዳን ✦', '✦ SACRED COVENANT OF HOLY MATRIMONY ✦', '✦ MAGANU ALBAANNI KAAJJINO ADHAMATE QAALE ✦'),
         title: L(lang, 'የቅዱስ ጋብቻ የምስክር ወረቀት', 'CERTIFICATE OF HOLY MATRIMONY', 'QULLAAWU ADHAMATE SARTIFIKEETE'),
         intro: L(lang, 'ይህ የቅዱስ ጋብቻ የምስክር ወረቀት በሕያው እግዚአብሔርና በምስክሮች ፊት አንድ ሥጋ የሆኑትን', 'This Sacred Certificate of Holy Matrimony Solemnly Certifies That', 'Kuni Qullaawu Adhamate Naqaashi Woraqati Maganunna naqaashu albaanni mittu maala ikkino'),
@@ -396,6 +396,12 @@ function attachUpgradeRoutes(app, ctx = {}) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${cfg.title} — ${name}</title>
+  <!-- 5 Amharic (Ethiopic) & 5 Luxury English Fonts (Separate links so every font loads reliably!) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abyssinica+SIL&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Menbere:wght@400;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Cinzel:wght@600;800&family=Great+Vibes&family=Montserrat:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&display=swap" />
   <style>
     /* ================ STUDIO CONTROL PANEL (NEVER PRINTED) ================ */
     .cert-studio {
@@ -412,7 +418,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
       display: flex; align-items: center; justify-content: center; gap: 7px;
       padding: 10px 12px; border-radius: 12px; text-decoration: none !important;
       font-weight: 800; font-size: 0.84rem; color: #fff !important;
-      border: 1.5px solid rgba(255,255,255,0.28); opacity: 0.8;
+      border: 1.5px solid rgba(255,255,255,0.28); opacity: 0.82;
     }
     .cert-tab.active, .cert-tab:hover { opacity: 1; border: 2px solid #fef08a; transform: translateY(-1px); }
     .ct-min { background: linear-gradient(135deg, #0b192c, #1e3a8a, #b45309); }
@@ -421,13 +427,13 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
     .cert-edit-tip {
       background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.5);
-      color: #fef08a; border-radius: 10px; padding: 7px 12px; font-size: 0.8rem; font-weight: 700;
+      color: #fef08a; border-radius: 10px; padding: 8px 12px; font-size: 0.8rem; font-weight: 700;
       margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
 
     .cert-picker-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 10px; margin-bottom: 12px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 9px; margin-bottom: 12px;
     }
     .cert-picker-box {
       background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18);
@@ -465,9 +471,9 @@ function attachUpgradeRoutes(app, ctx = {}) {
     .cert-toggles input[type="checkbox"] { width: auto; margin: 0; }
     .cert-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .cert-btn {
-      border: none; border-radius: 999px; padding: 9px 16px; font-weight: 800; font-size: 0.82rem;
+      border: none; border-radius: 999px; padding: 10px 18px; font-weight: 800; font-size: 0.84rem;
       cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.24); text-decoration: none;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.26); text-decoration: none;
     }
 
     /* ================ STRICT 1-PAGE A4 LANDSCAPE VIEWPORT ================ */
@@ -475,7 +481,6 @@ function attachUpgradeRoutes(app, ctx = {}) {
       width: 100%; display: flex; justify-content: center; align-items: flex-start;
       overflow: hidden; margin: 0 auto 20px;
     }
-    /* Exact A4 Landscape aspect ratio: 1122px x 794px (297mm x 210mm @ 96dpi) */
     #yaye-cert-canvas {
       width: 1122px; height: 794px; min-width: 1122px; min-height: 794px;
       max-width: 1122px; max-height: 794px;
@@ -483,7 +488,12 @@ function attachUpgradeRoutes(app, ctx = {}) {
       padding: 24px 28px; text-align: center;
       transform-origin: top center;
       box-shadow: 0 24px 58px rgba(7, 15, 35, 0.45);
-      font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', Georgia, serif;
+      --c-font-en: 'Playfair Display';
+      --c-font-am: 'Noto Serif Ethiopic';
+      --c-font-scale: 1;
+      --c-am-style: normal;
+      --c-am-spacing: 0px;
+      font-family: var(--c-font-en), var(--c-font-am), 'Noto Sans Ethiopic', serif;
       --c-pri: #1e3a8a; --c-sec: #b45309; --c-acc: #d4af37;
       --c-head-grad: linear-gradient(115deg, #07142b 0%, #1e3a8a 58%, #92400e 100%);
       --c-verse-grad: linear-gradient(135deg, #0b192c, #1e3a8a);
@@ -491,22 +501,61 @@ function attachUpgradeRoutes(app, ctx = {}) {
       --c-text: #0f172a;
       --c-medal: conic-gradient(from 0deg, #92400e, #fef08a, #d97706, #fde047, #92400e);
       --c-medal-txt: #07142b;
-      --c-font-scale: 1;
     }
 
-    /* Inline editable visual feedback (screen only!) */
+    /* ================ 5 AMHARIC FONTS (data-amfont) ================ */
+    #yaye-cert-canvas[data-amfont="am1"] { --c-font-am: 'Noto Sans Ethiopic'; --c-am-style: normal; --c-am-spacing: 0px; }
+    #yaye-cert-canvas[data-amfont="am2"] { --c-font-am: 'Noto Serif Ethiopic'; --c-am-style: normal; --c-am-spacing: 0.2px; }
+    #yaye-cert-canvas[data-amfont="am3"] { --c-font-am: 'Abyssinica SIL', 'Noto Serif Ethiopic'; --c-am-style: normal; --c-am-spacing: 0.4px; }
+    #yaye-cert-canvas[data-amfont="am4"] { --c-font-am: 'Menbere', 'Noto Sans Ethiopic'; --c-am-style: normal; --c-am-spacing: 0.5px; }
+    #yaye-cert-canvas[data-amfont="am5"] { --c-font-am: 'Noto Serif Ethiopic', 'Abyssinica SIL'; --c-am-style: italic; --c-am-spacing: 0.8px; }
+    #yaye-cert-canvas[data-amfont="am5"] .cert-title,
+    #yaye-cert-canvas[data-amfont="am5"] .cert-recipient,
+    #yaye-cert-canvas[data-amfont="am5"] .cert-verse-text { font-style: italic; letter-spacing: 0.8px; }
+    #yaye-cert-canvas[data-amfont="am4"] .cert-title,
+    #yaye-cert-canvas[data-amfont="am4"] .cert-recipient { font-weight: 900; letter-spacing: 0.6px; }
+
+    /* ================ 5 ENGLISH FONTS (data-enfont) ================ */
+    #yaye-cert-canvas[data-enfont="en1"] { --c-font-en: 'Playfair Display'; }
+    #yaye-cert-canvas[data-enfont="en2"] { --c-font-en: 'Cinzel'; }
+    #yaye-cert-canvas[data-enfont="en3"] { --c-font-en: 'Great Vibes'; }
+    #yaye-cert-canvas[data-enfont="en4"] { --c-font-en: 'Montserrat'; }
+    #yaye-cert-canvas[data-enfont="en5"] { --c-font-en: 'Cormorant Garamond'; }
+    #yaye-cert-canvas[data-enfont="en3"] .cert-recipient { font-size: calc(2.3rem * var(--c-font-scale)); }
+
+    /* ================ DELETABLE SECTIONS + INLINE EDIT UX ================ */
+    .cert-block { position: relative; }
+    .cert-del-btn {
+      display: none; position: absolute; top: -10px; right: -10px; z-index: 25;
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff;
+      background: #dc2626; color: #fff; font-size: 12px; font-weight: 900;
+      cursor: pointer; align-items: center; justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35); padding: 0; line-height: 1;
+    }
+    #yaye-cert-canvas.delete-mode .cert-block {
+      outline: 1.5px dashed rgba(220, 38, 38, 0.55); border-radius: 8px;
+    }
+    #yaye-cert-canvas.delete-mode .cert-del-btn,
+    #yaye-cert-canvas .cert-block:hover > .cert-del-btn {
+      display: inline-flex;
+    }
+    #yaye-cert-canvas.exporting .cert-del-btn,
+    #yaye-cert-canvas.exporting [contenteditable="true"] {
+      outline: none !important; background-color: transparent;
+    }
+    #yaye-cert-canvas.exporting .cert-del-btn { display: none !important; }
+    #yaye-cert-canvas.exporting .cert-block { outline: none !important; }
+    .cert-deleted { display: none !important; }
+
     #yaye-cert-canvas [contenteditable="true"] {
-      outline: 1px dashed transparent; border-radius: 6px; transition: outline-color 0.15s, background 0.15s;
-      cursor: text;
+      outline: 1px dashed transparent; border-radius: 6px; cursor: text;
+      transition: outline-color 0.15s;
     }
     #yaye-cert-canvas [contenteditable="true"]:hover {
-      outline-color: rgba(37, 99, 235, 0.55); background: rgba(254, 249, 195, 0.25);
+      outline-color: rgba(37, 99, 235, 0.55);
     }
     #yaye-cert-canvas [contenteditable="true"]:focus {
       outline: 2px solid #2563eb; background: rgba(255, 255, 255, 0.92); color: #0f172a;
-    }
-    #yaye-cert-canvas.exporting [contenteditable="true"] {
-      outline: none !important; background: transparent !important;
     }
 
     /* ================ 5 BACKGROUNDS (data-bg) ================ */
@@ -582,16 +631,12 @@ function attachUpgradeRoutes(app, ctx = {}) {
     }
     #yaye-cert-canvas[data-border="bd1"] { border: 9px double var(--c-sec); }
     #yaye-cert-canvas[data-border="bd1"] .cert-inner { border: 2px solid var(--c-acc); }
-
     #yaye-cert-canvas[data-border="bd2"] { border: 10px solid var(--c-pri); outline: 3px solid var(--c-acc); outline-offset: -14px; }
     #yaye-cert-canvas[data-border="bd2"] .cert-inner { border: 3px double var(--c-acc); }
-
     #yaye-cert-canvas[data-border="bd3"] { border: 7px solid var(--c-pri); }
     #yaye-cert-canvas[data-border="bd3"] .cert-inner { border: 1.5px solid var(--c-pri); box-shadow: inset 0 0 0 4px rgba(212,175,55,0.22); }
-
     #yaye-cert-canvas[data-border="bd4"] { border: 9px solid transparent; border-image: linear-gradient(90deg, #15803d 0%, #15803d 33%, #facc15 33%, #facc15 66%, #dc2626 66%, #dc2626 100%) 1; }
     #yaye-cert-canvas[data-border="bd4"] .cert-inner { border: 2.5px double var(--c-pri); }
-
     #yaye-cert-canvas[data-border="bd5"] { border: 6px ridge var(--c-acc); }
     #yaye-cert-canvas[data-border="bd5"] .cert-inner { border: 2px dashed var(--c-pri); outline: 2px solid var(--c-acc); outline-offset: 4px; }
 
@@ -606,7 +651,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
     #yaye-cert-canvas[data-shape="sh5"] { clip-path: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - 28px), calc(100% - 28px) 100%, 28px 100%, 0 calc(100% - 28px), 0 28px); border-radius: 0; }
     #yaye-cert-canvas[data-shape="sh5"] .cert-inner { clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px); border-radius: 0; }
 
-    /* ================ INNER ELEMENTS (COMPACT FOR 1 EXACT A4 LANDSCAPE PAGE) ================ */
+    /* ================ INNER ELEMENTS ================ */
     .cert-eth-strip { position: absolute; top: 0; left: 0; right: 0; height: 6px; display: flex; z-index: 6; }
     .cert-eth-strip span:nth-child(1) { flex: 1; background: #15803d; }
     .cert-eth-strip span:nth-child(2) { flex: 1; background: #facc15; }
@@ -676,30 +721,29 @@ function attachUpgradeRoutes(app, ctx = {}) {
     }
     .cert-qr-wrap img { width: 52px; height: 52px; display: block; }
 
-    /* ================ STRICT 1-PAGE A4 LANDSCAPE PRINT LOCK ================ */
+    /* ================ ZERO-CUTOFF PRINT CSS (FITS A4 OR LETTER WITHOUT CLIPPING!) ================ */
     @media print {
-      @page { size: A4 landscape; margin: 0 !important; }
+      @page { size: landscape; margin: 4mm; }
       html, body {
-        width: 297mm !important; height: 210mm !important;
+        width: 100% !important; height: 100% !important;
         margin: 0 !important; padding: 0 !important;
-        background: #fff !important; overflow: hidden !important;
+        background: #fff !important;
       }
-      .no-print, .cert-studio, .yaye-lang-bar, .yaye-mobile-nav, .yaye-ambient-bg, #yaye-toast-container { display: none !important; }
+      .no-print, .cert-studio, .yaye-lang-bar, .yaye-mobile-nav, .yaye-ambient-bg, #yaye-toast-container, .cert-del-btn { display: none !important; }
       .cert-stage-outer {
-        width: 297mm !important; height: 210mm !important;
-        margin: 0 !important; padding: 0 !important; overflow: hidden !important;
-        display: block !important;
+        width: 100% !important; height: auto !important;
+        margin: 0 !important; padding: 0 !important;
+        display: flex !important; justify-content: center !important; align-items: center !important;
       }
       #yaye-cert-canvas {
-        width: 297mm !important; height: 210mm !important;
-        min-width: 297mm !important; min-height: 210mm !important;
-        max-width: 297mm !important; max-height: 210mm !important;
-        transform: none !important; margin: 0 !important;
-        box-shadow: none !important;
-        page-break-before: avoid !important; page-break-after: avoid !important; break-inside: avoid !important;
+        width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+        height: auto !important; min-height: 0 !important; max-height: 100% !important;
+        aspect-ratio: 1122 / 794;
+        transform: none !important; margin: 0 !important; box-shadow: none !important;
+        page-break-inside: avoid !important; break-inside: avoid !important;
         -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
       }
-      #yaye-cert-canvas [contenteditable="true"] { outline: none !important; background: transparent !important; }
+      #yaye-cert-canvas [contenteditable="true"], #yaye-cert-canvas .cert-block { outline: none !important; }
     }
   </style>
 </head>
@@ -709,7 +753,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
   <!-- ==================== INTERACTIVE STUDIO CONTROLS ==================== -->
   <div class="cert-studio no-print">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-      <strong style="font-size:0.98rem;color:#fef08a;">📜 ${L(lang, 'የያዬ አጥቢያ ባለ1-ገጽ Landscape ሰርተፊኬት ስቱዲዮ (ሙሉ Edit + 5×4 ዲዛይኖች)', '1-Page A4 Landscape Editable Certificate Studio (5×4 Designs)', '1-Qoola Landscape Sartifikeete Istudiyo')}</strong>
+      <strong style="font-size:0.96rem;color:#fef08a;">📜 ${L(lang, 'የያዬ አጥቢያ ባለ1-ገጽ Landscape ሰርተፊኬት ስቱዲዮ (Direct PDF + Delete + 5×6 ዲዛይኖች)', '1-Page Landscape Certificate Studio (Direct PDF + Delete + 5 Am/En Fonts)', '1-Qoola Landscape Sartifikeete Istudiyo')}</strong>
       <a href="/secretary?lang=${lang}" style="color:#7dd3fc;font-weight:700;font-size:0.8rem;text-decoration:none;">&larr; ${L(lang, 'ጸሐፊ ዳሽቦርድ', 'Secretary', 'Borreessaanchu')}</a>
     </div>
 
@@ -721,16 +765,40 @@ function attachUpgradeRoutes(app, ctx = {}) {
     </div>
 
     <div class="cert-edit-tip">
-      <span>✏️ ${L(lang, 'በሰርተፊኬቱ ላይ ያለውን ማንኛውንም ጽሑፍ (ርዕስ፣ ስም፣ ቃል ጥቅስ፣ ፊርማ፣ ቀን) በቀጥታ ነክተው ማስተካከል (Edit) ይችላሉ!', 'Tap ANY text directly on the certificate below to edit it inline — guaranteed 1 single A4 Landscape page!', 'Sartifikeete aana noo borro baala kiliike assite soorra dandaatto!')}</span>
-      <span style="display:inline-flex;gap:6px;align-items:center;">
+      <span>✏️ ${L(lang, 'ማንኛውንም ጽሑፍ ነክተው ያስተካክሉ — የማይፈልጉትን ክፍል ለማጥፋት «🗑️ የማጥፊያ ሁነታ» ን ነክተው ቀዩን ✕ ይጫኑ!', 'Tap any text to edit inline, or tap "🗑️ Delete Mode" to remove any unwanted block (✕)!', 'Borro baala soorra nna hasi\'rattokkiha ✕ huna dandaatto!')}</span>
+      <span style="display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center;">
+        <button id="delModeBtn" type="button" onclick="toggleDeleteMode()" class="cert-opt-btn" style="background:#dc2626;border-color:#fca5a5;">🗑️ ${L(lang, 'የማጥፊያ ሁነታ (Delete)', 'Delete Mode (✕)', 'Huna (✕)')}</button>
+        <button type="button" onclick="restoreDeletedBlocks()" class="cert-opt-btn" style="background:#15803d;border-color:#86efac;">↩️ ${L(lang, 'የጠፋውን መልስ', 'Restore All', 'Baala Qolli')}</button>
         <button type="button" onclick="adjustCertFont(-0.06)" class="cert-opt-btn">A-</button>
         <button type="button" onclick="adjustCertFont(0.06)" class="cert-opt-btn">A+</button>
         <button type="button" onclick="adjustCertFont(0)" class="cert-opt-btn">100%</button>
       </span>
     </div>
 
-    <!-- 5 BACKGROUNDS, 5 STYLES, 5 BORDERS, 5 SHAPES PICKERS (LIVE INSTANT SWITCH) -->
+    <!-- 5 AMHARIC FONTS, 5 ENGLISH FONTS, 5 BACKGROUNDS, 5 STYLES, 5 BORDERS, 5 SHAPES -->
     <div class="cert-picker-grid">
+      <div class="cert-picker-box">
+        <div class="cert-picker-lbl">🇪🇹 ${L(lang, '5 የአማርኛ ፎንቶች (Amharic Fonts)', '5 Amharic Fonts', '5 Amaariffu Foonte')}</div>
+        <div class="cert-opt-row" data-group="amfont">
+          <button type="button" class="cert-opt-btn" data-val="am1" onclick="setCertOpt('amfont','am1',this)">1. ዘመናዊ (Noto Sans)</button>
+          <button type="button" class="cert-opt-btn" data-val="am2" onclick="setCertOpt('amfont','am2',this)">2. ንጉሣዊ (Noto Serif)</button>
+          <button type="button" class="cert-opt-btn" data-val="am3" onclick="setCertOpt('amfont','am3',this)">3. ባህላዊ ብራና (Abyssinica)</button>
+          <button type="button" class="cert-opt-btn" data-val="am4" onclick="setCertOpt('amfont','am4',this)">4. ደማቅ (Menbere)</button>
+          <button type="button" class="cert-opt-btn" data-val="am5" onclick="setCertOpt('amfont','am5',this)">5. ጌጣጌጥ (Ornamental)</button>
+        </div>
+      </div>
+
+      <div class="cert-picker-box">
+        <div class="cert-picker-lbl">🇬🇧 ${L(lang, '5 የእንግሊዝኛ ፎንቶች (English Fonts)', '5 English Fonts', '5 Ingiliziffu Foonte')}</div>
+        <div class="cert-opt-row" data-group="enfont">
+          <button type="button" class="cert-opt-btn" data-val="en1" onclick="setCertOpt('enfont','en1',this)">1. Playfair</button>
+          <button type="button" class="cert-opt-btn" data-val="en2" onclick="setCertOpt('enfont','en2',this)">2. Cinzel Royal</button>
+          <button type="button" class="cert-opt-btn" data-val="en3" onclick="setCertOpt('enfont','en3',this)">3. Great Vibes</button>
+          <button type="button" class="cert-opt-btn" data-val="en4" onclick="setCertOpt('enfont','en4',this)">4. Montserrat</button>
+          <button type="button" class="cert-opt-btn" data-val="en5" onclick="setCertOpt('enfont','en5',this)">5. Garamond</button>
+        </div>
+      </div>
+
       <div class="cert-picker-box">
         <div class="cert-picker-lbl">🎨 ${L(lang, '5 የጀርባ ምርጫዎች (Backgrounds)', '5 Backgrounds', '5 Badheessa')}</div>
         <div class="cert-opt-row" data-group="bg">
@@ -776,7 +844,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
       </div>
     </div>
 
-    <!-- Live Sync Quick Fields (Update text immediately without reload!) -->
+    <!-- Live Sync Quick Fields -->
     <div class="cert-quick-inputs">
       <input value="${name}" oninput="syncTxt('c-name',this.value)" placeholder="${L(lang, 'ሙሉ ስም...', 'Recipient Name...', 'Wo\'ma Su\'ma...')}" />
       <input value="${subtitle}" oninput="syncTxt('c-sub',this.value)" placeholder="${L(lang, 'የአገልግሎት ዘርፍ / ቦታ...', 'Ministry / Role...', 'Soqqansho...')}" />
@@ -785,7 +853,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
       <input value="${witnesses}" oninput="syncWitness(this.value)" placeholder="${L(lang, 'ምስክሮች (Optional)...', 'Witnesses (Optional)...', 'Naqaasha...')}" />
     </div>
 
-    <!-- Toggle Elements + Upload Custom Logo / Stamp (Client-side Instant) -->
+    <!-- Toggles + Custom Logo / Stamp -->
     <div class="cert-toggles">
       <div style="display:flex;gap:12px;flex-wrap:wrap;">
         <label><input type="checkbox" checked onchange="toggleEl('c-flag-strip',this.checked)" /> 🇪🇹 ${L(lang,'ሰንደቅ ዓላማ','Flag Strip','Baandira')}</label>
@@ -798,21 +866,24 @@ function attachUpgradeRoutes(app, ctx = {}) {
       </div>
     </div>
 
+    <!-- DIRECT ZERO-CUTOFF PDF + PNG + PRINT BUTTONS -->
     <div class="cert-actions">
-      <button type="button" onclick="downloadCertPng()" class="cert-btn" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b192c;">⬇️ ${L(lang, 'በከፍተኛ ጥራት PNG አውርድ (Landscape)', 'Download High-Res Landscape PNG', 'Landscape PNG Fushshi')}</button>
-      <button type="button" onclick="window.print()" class="cert-btn" style="background:linear-gradient(135deg,#15803d,#10b981);">🖨️ ${L(lang, 'በ1 ገጽ A4 Landscape አትም / PDF', 'Print 1-Page A4 Landscape / PDF', '1-Qoola A4 Landscape PDF')}</button>
+      <button type="button" onclick="downloadCertPdf()" class="cert-btn" style="background:linear-gradient(135deg,#15803d,#10b981);">📄 ${L(lang, 'ቀጥታ PDF አውርድ (1-ገጽ Landscape — ሳይቆረጥ!)', 'Direct Download 1-Page Landscape PDF (No Cutoff!)', '1-Qoola Landscape PDF Fushshi')}</button>
+      <button type="button" onclick="downloadCertPng()" class="cert-btn" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b192c;">⬇️ ${L(lang, 'በከፍተኛ ጥራት PNG አውርድ', 'Download High-Res PNG', 'PNG Fushshi')}</button>
+      <button type="button" onclick="window.print()" class="cert-btn" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);">🖨️ ${L(lang, 'Print', 'Print', 'Attami')}</button>
     </div>
   </div>
 
   <!-- ==================== STRICT 1-PAGE A4 LANDSCAPE CERTIFICATE ==================== -->
   <div id="cert-viewport" class="cert-stage-outer">
-    <div id="yaye-cert-canvas" data-bg="${cfg.defBg}" data-style="${cfg.defStyle}" data-border="${cfg.defBorder}" data-shape="${cfg.defShape}">
+    <div id="yaye-cert-canvas" data-bg="${cfg.defBg}" data-style="${cfg.defStyle}" data-border="${cfg.defBorder}" data-shape="${cfg.defShape}" data-amfont="${cfg.defAmFont}" data-enfont="${cfg.defEnFont}">
       <div id="c-flag-strip" class="cert-eth-strip"><span></span><span></span><span></span></div>
       <img src="/logo.png" alt="" class="cert-watermark" onerror="this.style.display='none'" />
 
       <div class="cert-inner">
         <!-- TOP HEADER BANNER -->
-        <div class="cert-top-banner">
+        <div class="cert-top-banner cert-block">
+          <button type="button" class="cert-del-btn" title="Delete Header" onclick="deleteBlock(this)">✕</button>
           <div class="cert-org-left">
             <img id="c-logo-img" src="/logo.png" alt="Logo" class="cert-org-logo" onerror="this.style.display='none'" />
             <div>
@@ -820,36 +891,42 @@ function attachUpgradeRoutes(app, ctx = {}) {
               <div contenteditable="true" spellcheck="false" style="font-size:0.78rem;font-weight:800;color:#fef08a;letter-spacing:0.5px;margin-top:2px;">ETHIOPIA MISGANA EVANGELICAL CHURCH • YAYE LOCAL CHURCH</div>
             </div>
           </div>
-          <div contenteditable="true" spellcheck="false" class="cert-badge-pill">${cfg.badge}</div>
+          <div class="cert-block" style="display:inline-block;">
+            <button type="button" class="cert-del-btn" title="Delete Badge" onclick="deleteBlock(this)">✕</button>
+            <div contenteditable="true" spellcheck="false" class="cert-badge-pill">${cfg.badge}</div>
+          </div>
         </div>
 
         <!-- MAIN TITLE & RECIPIENT -->
         <div>
-          <h1 contenteditable="true" spellcheck="false" class="cert-title">${cfg.icon} ${cfg.title}</h1>
-          <div contenteditable="true" spellcheck="false" class="cert-intro">${cfg.intro}</div>
-          <div id="c-name" contenteditable="true" spellcheck="false" class="cert-recipient">${name}</div>
-          <div id="c-sub" contenteditable="true" spellcheck="false" class="cert-sub">${subtitle}</div>
+          <div class="cert-block"><button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button><h1 contenteditable="true" spellcheck="false" class="cert-title">${cfg.icon} ${cfg.title}</h1></div>
+          <div class="cert-block"><button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button><div contenteditable="true" spellcheck="false" class="cert-intro">${cfg.intro}</div></div>
+          <div class="cert-block" style="display:inline-block;"><button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button><div id="c-name" contenteditable="true" spellcheck="false" class="cert-recipient">${name}</div></div>
+          <div class="cert-block"><button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button><div id="c-sub" contenteditable="true" spellcheck="false" class="cert-sub">${subtitle}</div></div>
         </div>
 
         <!-- RICH BODY & BLESSING -->
         <div>
-          <p contenteditable="true" spellcheck="false" class="cert-body1">${cfg.body1}</p>
-          <p contenteditable="true" spellcheck="false" class="cert-body2">${cfg.body2}</p>
+          <div class="cert-block"><button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button><p contenteditable="true" spellcheck="false" class="cert-body1">${cfg.body1}</p></div>
+          <div class="cert-block"><button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button><p contenteditable="true" spellcheck="false" class="cert-body2">${cfg.body2}</p></div>
         </div>
 
-        <!-- DUAL BIBLE VERSES SIDE-BY-SIDE (KEEPS HEIGHT STRICTLY 1 PAGE!) -->
+        <!-- DUAL BIBLE VERSES SIDE-BY-SIDE -->
         <div class="cert-verses-grid">
-          <div class="cert-verse-box">
+          <div class="cert-verse-box cert-block">
+            <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
             <div contenteditable="true" spellcheck="false" class="cert-verse-text">${cfg.verse1}</div>
             <div contenteditable="true" spellcheck="false" class="cert-verse-ref">${cfg.ref1}</div>
           </div>
-          <div class="cert-verse2-box">
+          <div class="cert-verse2-box cert-block">
+            <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
             <span contenteditable="true" spellcheck="false">📖 ${cfg.verse2}</span>
           </div>
         </div>
 
         <!-- METADATA STRIP -->
-        <div class="cert-meta-bar">
+        <div class="cert-meta-bar cert-block">
+          <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
           <span>📅 <strong>${L(lang, 'ቀን', 'Date', 'Barra')}:</strong> <span id="c-date" contenteditable="true" spellcheck="false">${date}</span></span>
           <span>🔖 <strong>${L(lang, 'ቁጥር', 'Cert No', 'Kiiro')}:</strong> <span contenteditable="true" spellcheck="false">${certNo}</span></span>
           <span>⛪ <strong>${L(lang, 'አገልጋይ / አስፈጻሚ', 'Officiant', 'Cimeessa')}:</strong> <span id="c-off" contenteditable="true" spellcheck="false">${officiant}</span></span>
@@ -858,25 +935,29 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
         <!-- SIGNATURES, STAMP/SEAL & QR -->
         <div class="cert-footer-row">
-          <div class="cert-sig-col">
+          <div class="cert-sig-col cert-block">
+            <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
             ${(sealInfo.apply_to_docs && sealInfo.signature_file) ? `<img src="/files/${encodeURIComponent(sealInfo.signature_file)}" style="max-height:40px;display:block;margin:0 auto 2px;" />` : '<div style="height:24px;"></div>'}
             <div contenteditable="true" spellcheck="false" class="cert-sig-line">${escHtml(sealInfo.chair_name || L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo'))}</div>
             <div contenteditable="true" spellcheck="false" style="font-size:0.7rem;color:#64748b;">${L(lang, 'የአጥቢያው ሊቀመንበር ፊርማ', 'Church Chairperson Signature', 'Axxibiyu Umo Furmaata')}</div>
           </div>
 
           <div class="cert-center-seal">
-            <div id="c-seal-box">
+            <div id="c-seal-box" class="cert-block">
+              <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
               ${(sealInfo.apply_to_docs && sealInfo.seal_file)
                 ? `<img id="c-custom-stamp" src="/files/${encodeURIComponent(sealInfo.seal_file)}" style="width:76px;height:76px;object-fit:contain;display:block;" />`
                 : `<div id="c-default-medal" class="cert-medal"><span style="font-size:1.25rem;">${cfg.icon}</span><span contenteditable="true" spellcheck="false">YAYE CHURCH</span><span contenteditable="true" spellcheck="false">${cfg.sealLabel}</span><span>OFFICIAL</span></div><img id="c-custom-stamp" style="display:none;width:78px;height:78px;object-fit:contain;" />`}
             </div>
-            <div id="c-qr-box" class="cert-qr-wrap">
+            <div id="c-qr-box" class="cert-qr-wrap cert-block">
+              <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
               <img src="${qrSrc}" alt="QR" />
               <div><strong>VERIFIED</strong><br/>${certNo}<br/>Yaye Church</div>
             </div>
           </div>
 
-          <div class="cert-sig-col">
+          <div class="cert-sig-col cert-block">
+            <button type="button" class="cert-del-btn" onclick="deleteBlock(this)">✕</button>
             <div style="height:24px;"></div>
             <div contenteditable="true" spellcheck="false" class="cert-sig-line">${L(lang, 'የአጥቢያው ጸሐፊ', 'Church Secretary', 'Axxibiyu Borreessaanchu')}</div>
             <div contenteditable="true" spellcheck="false" style="font-size:0.7rem;color:#64748b;">${L(lang, 'ፊርማና ማህተም', 'Signature & Official Seal', 'Furmaata')}</div>
@@ -891,9 +972,11 @@ function attachUpgradeRoutes(app, ctx = {}) {
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
     var certScale = 1;
     var fontScale = 1;
+
     function fitCertToScreen() {
       var vp = document.getElementById('cert-viewport');
       var cv = document.getElementById('yaye-cert-canvas');
@@ -907,7 +990,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
     window.addEventListener('DOMContentLoaded', function () {
       fitCertToScreen();
       var cv = document.getElementById('yaye-cert-canvas');
-      ['bg', 'style', 'border', 'shape'].forEach(function (g) {
+      ['amfont', 'enfont', 'bg', 'style', 'border', 'shape'].forEach(function (g) {
         var val = cv.getAttribute('data-' + g);
         var btn = document.querySelector('.cert-opt-row[data-group="' + g + '"] button[data-val="' + val + '"]');
         if (btn) btn.classList.add('active');
@@ -921,65 +1004,127 @@ function attachUpgradeRoutes(app, ctx = {}) {
       if (btn) btn.classList.add('active');
     }
 
+    function toggleDeleteMode() {
+      var cv = document.getElementById('yaye-cert-canvas');
+      var btn = document.getElementById('delModeBtn');
+      cv.classList.toggle('delete-mode');
+      if (cv.classList.contains('delete-mode')) {
+        btn.style.background = '#facc15'; btn.style.color = '#0b192c';
+        if (window.showYayeToast) showYayeToast('🗑️ የማጥፊያ ሁነታ በርቷል — የማይፈልጉትን ክፍል ✕ ነክተው ያጥፉ');
+      } else {
+        btn.style.background = '#dc2626'; btn.style.color = '#ffffff';
+      }
+    }
+
+    function deleteBlock(btn) {
+      var blk = btn.closest('.cert-block');
+      if (blk) {
+        blk.classList.add('cert-deleted');
+        if (window.showYayeToast) showYayeToast('🗑️ ክፍሉ ተሰርዟል (ለመመለስ «↩️ የጠፋውን መልስ» ይጫኑ)');
+      }
+    }
+
+    function restoreDeletedBlocks() {
+      document.querySelectorAll('.cert-deleted').forEach(function (el) { el.classList.remove('cert-deleted'); });
+      if (window.showYayeToast) showYayeToast('↩️ የተሰረዙ ክፍሎች ሁሉ ተመልሰዋል!');
+    }
+
     function adjustCertFont(delta) {
       fontScale = delta === 0 ? 1 : Math.min(1.22, Math.max(0.76, +(fontScale + delta).toFixed(2)));
       document.getElementById('yaye-cert-canvas').style.setProperty('--c-font-scale', fontScale);
     }
 
-    function syncTxt(id, val) {
-      var el = document.getElementById(id);
-      if (el) el.textContent = val;
-    }
+    function syncTxt(id, val) { var el = document.getElementById(id); if (el) el.textContent = val; }
     function syncWitness(val) {
-      var w = document.getElementById('c-wit-wrap');
-      var el = document.getElementById('c-wit');
+      var w = document.getElementById('c-wit-wrap'), el = document.getElementById('c-wit');
       if (el) el.textContent = val;
       if (w) w.style.display = val.trim() ? '' : 'none';
     }
-    function toggleEl(id, show) {
-      var el = document.getElementById(id);
-      if (el) el.style.display = show ? '' : 'none';
-    }
+    function toggleEl(id, show) { var el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; }
     function previewImg(input, imgId) {
       if (!input.files || !input.files[0]) return;
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        var img = document.getElementById(imgId);
-        if (img) { img.src = e.target.result; img.style.display = 'block'; }
-      };
-      reader.readAsDataURL(input.files[0]);
+      var r = new FileReader();
+      r.onload = function (e) { var img = document.getElementById(imgId); if (img) { img.src = e.target.result; img.style.display = 'block'; } };
+      r.readAsDataURL(input.files[0]);
     }
     function uploadCustomStamp(input) {
       if (!input.files || !input.files[0]) return;
-      var reader = new FileReader();
-      reader.onload = function (e) {
-        var st = document.getElementById('c-custom-stamp');
-        var md = document.getElementById('c-default-medal');
+      var r = new FileReader();
+      r.onload = function (e) {
+        var st = document.getElementById('c-custom-stamp'), md = document.getElementById('c-default-medal');
         if (md) md.style.display = 'none';
         if (st) { st.src = e.target.result; st.style.display = 'block'; }
       };
-      reader.readAsDataURL(input.files[0]);
+      r.readAsDataURL(input.files[0]);
+    }
+
+    // Shared High-Res Full 1122x794 Capture (Temporarily renders unscaled off-transform so ZERO edge is ever cut off!)
+    async function captureFullLandscapeCanvas() {
+      var el = document.getElementById('yaye-cert-canvas');
+      var vp = document.getElementById('cert-viewport');
+      var prevTransform = el.style.transform;
+      var prevVpOverflow = vp.style.overflow;
+      var hadDelMode = el.classList.contains('delete-mode');
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      el.classList.remove('delete-mode');
+      el.classList.add('exporting');
+      el.style.transform = 'none';
+      vp.style.overflow = 'visible';
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        var canvas = await html2canvas(el, {
+          width: 1122,
+          height: 794,
+          windowWidth: 1280,
+          windowHeight: 900,
+          scrollX: 0,
+          scrollY: 0,
+          scale: 2.5,
+          useCORS: true,
+          allowTaint: false,
+          backgroundColor: '#ffffff'
+        });
+        return canvas;
+      } finally {
+        el.style.transform = prevTransform;
+        vp.style.overflow = prevVpOverflow;
+        el.classList.remove('exporting');
+        if (hadDelMode) el.classList.add('delete-mode');
+      }
+    }
+
+    // DIRECT 1-CLICK A4 LANDSCAPE PDF DOWNLOAD (BYPASSES ANDROID LETTER PORTRAIT CUTOFF!)
+    async function downloadCertPdf() {
+      if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+      try {
+        if (window.showYayeToast) showYayeToast('⏳ ባለ1-ገጽ A4 Landscape PDF በመዘጋጀት ላይ...');
+        var canvas = await captureFullLandscapeCanvas();
+        var imgData = canvas.toDataURL('image/jpeg', 0.98);
+        var pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
+        pdf.save('Yaye-Certificate-${safeSlug}.pdf');
+        if (window.showYayeToast) showYayeToast('✅ 1-ገጽ A4 Landscape PDF በሙሉ ውበት ወርዷል!');
+      } catch (e) {
+        console.error(e);
+        window.print();
+      }
     }
 
     async function downloadCertPng() {
-      var el = document.getElementById('yaye-cert-canvas');
-      if (!el || typeof html2canvas === 'undefined') { window.print(); return; }
-      var prevTransform = el.style.transform;
+      if (typeof html2canvas === 'undefined') { window.print(); return; }
       try {
-        if (window.showYayeToast) showYayeToast('⏳ Preparing 300-DPI 1-Page Landscape PNG...');
-        el.classList.add('exporting');
-        el.style.transform = 'none';
-        var c = await html2canvas(el, { width: 1122, height: 794, scale: 3, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
-        el.style.transform = prevTransform;
-        el.classList.remove('exporting');
+        if (window.showYayeToast) showYayeToast('⏳ ከፍተኛ ጥራት Landscape PNG በመዘጋጀት ላይ...');
+        var canvas = await captureFullLandscapeCanvas();
         var a = document.createElement('a');
         a.download = 'Yaye-Certificate-${safeSlug}.png';
-        a.href = c.toDataURL('image/png', 1.0);
+        a.href = canvas.toDataURL('image/png', 1.0);
         document.body.appendChild(a); a.click(); a.remove();
-        if (window.showYayeToast) showYayeToast('✅ 1-Page Landscape Certificate PNG downloaded!');
+        if (window.showYayeToast) showYayeToast('✅ Landscape PNG ወርዷል!');
       } catch (e) {
-        el.style.transform = prevTransform;
-        el.classList.remove('exporting');
+        console.error(e);
         window.print();
       }
     }
