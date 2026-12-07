@@ -209,7 +209,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
   app.get('/health', (req, res) => {
     const now = getEthiopianNow();
-    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: 'clean-hero-shared-10-dashboards', timestamp: new Date().toISOString() });
+    res.status(200).json({ status: 'ok', service: 'yaye-church-portal', themes: 11, ethDate: now.dateEn, version: '3-luxury-certificates-studio', timestamp: new Date().toISOString() });
   });
 
   // Interactive Prayer Wall (Elders Royal Orchid Theme)
@@ -262,51 +262,556 @@ function attachUpgradeRoutes(app, ctx = {}) {
     } catch (_) { res.json({ prayed_count: 1 }); }
   });
 
-  // Certificate Generator (Royal Gold Theme)
+  // Certificate Studio — 3 Distinct High-Luxury Designs (Ministry Appreciation, Holy Baptism, Holy Marriage)
   app.get('/certificate', guard('chairperson', 'secretary', 'elders'), (req, res) => {
     const lang = getActiveLang(req);
     const nowEth = getEthiopianNow();
-    const name = String(req.query.name || L(lang, 'የተከበሩ አገልጋይ / አባል', 'Honored Member / Servant', 'Ayirrissino Soqqamaanchu')).replace(/</g, '&lt;');
-    const type = String(req.query.type || L(lang, 'የአገልግሎት ምስጋና የምስክር ወረቀት', 'Certificate of Ministry Appreciation', 'Soqqanshote Galatu Sartifikeete')).replace(/</g, '&lt;');
-    const date = String(req.query.date || L(lang, nowEth.ethDateShort, nowEth.ethDateEnShort, nowEth.ethDateSidShort)).replace(/</g, '&lt;');
+    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    // Normalize certificate key from query (supports both short keys & legacy Amharic/English type strings from /elders/weddings)
+    const rawType = String(req.query.kind || req.query.type || 'ministry').toLowerCase();
+    let certKey = 'ministry';
+    if (rawType.includes('bapt') || rawType.includes('ጥምቀት') || rawType.includes('cuu')) certKey = 'baptism';
+    else if (rawType.includes('marr') || rawType.includes('wed') || rawType.includes('ጋብቻ') || rawType.includes('adham')) certKey = 'marriage';
+
+    const name = escHtml(req.query.name || (certKey === 'marriage'
+      ? L(lang, 'አቶ ... እና ወ/ሪት ...', 'Mr. ... & Ms. ...', 'Kalaa ... nna Adde ...')
+      : L(lang, 'የተከበሩ አገልጋይ / አባል', 'Honored Servant / Member', 'Ayirrissino Soqqamaanchu')));
+    const subtitle = escHtml(req.query.subtitle || (certKey === 'ministry'
+      ? L(lang, 'በመዘምራን / በአገልግሎት ዘርፍ', 'Ministry & Leadership Service', 'Soqqanshote Kifle')
+      : (certKey === 'baptism'
+        ? L(lang, 'በያዬ አጥቢያ ቤተክርስቲያን ጉባኤ ፊት', 'Before the Congregation of Yaye Local Church', 'Yaye Axxibiya Gubae Albaanni')
+        : L(lang, 'በቅዱስ ጋብቻ ቃል ኪዳን የተጣመሩ', 'United in Holy Matrimony Covenant', 'Qullaawu Adhamate Qaali Giddo'))));
+    const officiant = escHtml(req.query.officiant || L(lang, 'የያዬ አጥቢያ መጋቢ / ሽማግሌዎች', 'Yaye Church Pastor / Elders', 'Yaye Axxibiya Cimeeyye'));
+    const witnesses = escHtml(req.query.witnesses || '');
+    const date = escHtml(req.query.date || L(lang, nowEth.ethDateShort, nowEth.ethDateEnShort, nowEth.ethDateSidShort));
+    const certNo = escHtml(req.query.certno || `YMEC-${certKey.slice(0, 3).toUpperCase()}-${nowEth.ethYear || 2019}-${String((name.length * 137 + 421) % 8999 + 1000)}`);
+
+    // Optional Chairperson Digital Signature & Seal from Feature #5 (if uploaded)
+    let sealInfo = { signature_file: '', seal_file: '', chair_name: L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo'), apply_to_docs: false };
+    try {
+      if (ctx.getChairSettings) {
+        const cs = ctx.getChairSettings();
+        if (cs && cs.sealCache) sealInfo = cs.sealCache;
+      }
+    } catch (_) {}
+
+    const qrPayload = `Yaye Local Church | ${certNo} | ${certKey.toUpperCase()} | ${name} | ${date}`;
+    const qrSrc = `/qr.png?d=${encodeURIComponent(qrPayload)}`;
+
+    const CERT_CONFIG = {
+      ministry: {
+        badge: L(lang, '★ የታማኝ አገልግሎት ክብር ሽልማት ★', '★ AWARD OF FAITHFUL MINISTRY ★', '★ AMMANAMINO SOQQANSHO GALATA ★'),
+        title: L(lang, 'የአገልግሎት ምስጋና የምስክር ወረቀት', 'CERTIFICATE OF MINISTRY APPRECIATION', 'SOQQANSHOTE GALATU SARTIFikeete'),
+        intro: L(lang, 'ይህ የክብርና የምስጋና የምስክር ወረቀት በታላቅ አክብሮት የሚበረከተው ለተከበሩ', 'This Certificate of Honor and Deep Appreciation is Proudly Presented to', 'Kuni ayirrinnyunna galatu naqaashi woraqati lowo ayirrinyiinni uyinoonnihu'),
+        body1: L(lang,
+          'በኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን ውስጥ በፍጹም ታማኝነት፣ በትጋት፣ በትሕትና እና በክርስቶስ ፍቅር ተሞልተው ላበረከቱት ድንቅ መንፈሳዊ አገልግሎት፣ ለቤተክርስቲያኒቱ ዕድገትና ለቅዱሳን መታነጽ ላሳዩት አርአያነት ያለው ጽናት በቤተክርስቲያኒቱ አመራርና ጉባኤ ስም ከልብ እናመሰግናለን።',
+          'In heartfelt recognition and deep gratitude for your steadfast faithfulness, sacrificial dedication, humility, and Christ-like love shown in building up the Body of Christ at Ethiopia Misgana Evangelical Church — Yaye Local Church. Your exemplary service continues to inspire the congregation and advance the Kingdom of God.',
+          'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya giddo wo\'ma ammanammatenni, diinaggaawimmatenninna Kiristoosi baxillinni assinohu maala\'lisanno ayyaanaamittete soqqanshora, beetete kiristaanete lophoranna amma\'naanote kaajjishshora uyinoonni.'
+        ),
+        body2: L(lang,
+          'የሠራዊት ጌታ እግዚአብሔር የእጅዎን ሥራ ሁሉ ይባርክ፤ በመንፈሳዊ ሕይወትዎና በቤተሰብዎ ላይ ጸጋውንና በረከቱን አብዝቶ ያፍስስልዎት።',
+          'May the Almighty LORD richly reward the work of your hands and pour out abundant grace, strength, and peace upon your life, ministry, and household.',
+          'Wolqaataamu Maganu angakki looso baala maassi\'ro; ayyaanaamittete heeshshokkinna maatekki aana eltonna keere bati\'riso.'
+        ),
+        verse1: L(lang,
+          '«መልካም፥ አንተ በጎ ታማኝም ባሪያ! በጥቂቱ ታምነሃልና በብዙ እሾምሃለሁ፤ ወደ ጌታህ ደስታ ግባ።»',
+          '"Well done, good and faithful servant! You have been faithful with a few things; I will put you in charge of many things. Come and share your master\'s happiness!"',
+          '"Dancha, ammanamino soqqamaanchu! Shiimu aana ammanamootto daafira lowohu aana shoomammohe; Mootichikki hagiirri giddora ei."'
+        ),
+        ref1: L(lang, '— የማቴዎስ ወንጌል 25:21', '— Matthew 25:21', '— Maatewoosi 25:21'),
+        verse2: L(lang,
+          '«ስለዚህ፥ የተወደዳችሁ ወንድሞቼ ሆይ፥ ድካማችሁ በጌታ ከንቱ እንዳይሆን አውቃችኋልና የምትደላደሉ፥ የማትነቃነቁም፥ የጌታም ሥራ ሁልጊዜ የሚበዛላችሁ ሁኑ።» — 1ኛ ቆሮንቶስ 15:58',
+          '"Therefore, my dear brothers and sisters, stand firm. Let nothing move you. Always give yourselves fully to the work of the Lord, because you know that your labor in the Lord is not in vain." — 1 Corinthians 15:58',
+          '"Konni daafira baxille roduuwa\'ya, Mootichu giddo daafurikki mulla ikkinokkita afootto daafira kaajjitine uurrite, Mootichu looso wo\'manka woyte bati\'rissine loossino." — 1 Qorontoosi 15:58'
+        ),
+        sealLabel: 'FAITHFUL SERVICE',
+        icon: '🏆'
+      },
+      baptism: {
+        badge: L(lang, '✦ በውኃና በመንፈስ የተወለደ የቃል ኪዳን ምስክር ✦', '✦ SACRED COVENANT OF HOLY WATER BAPTISM ✦', '✦ QULLAAWU CUU\'MATE QAALI NAQAASHA ✦'),
+        title: L(lang, 'የቅዱስ ጥምቀት የምስክር ወረቀት', 'CERTIFICATE OF HOLY BAPTISM', 'QULLAAWU CUU\'MATE SARTIFikeete'),
+        intro: L(lang, 'ይህ የቅዱስ ጥምቀት የምስክር ወረቀት በጌታችን በኢየሱስ ክርስቶስ አምነው የዳኑትን', 'This Sacred Certificate of Holy Baptism Solemnly Certifies That', 'Kuni Qullaawu Cuu\'mate Naqaashi Woraqati Mootichu Yesuusi Kiristoosi ammane gatino'),
+        body1: L(lang,
+          'ጌታችንና መድኃኒታችን ኢየሱስ ክርስቶስን የግል አዳኛቸው አድርገው በመቀበልና በምዕመናን ጉባኤ ፊት እምነታቸውን በግልጽ በመመስከር፣ የጌታን ቅዱስ ትእዛዝ በመፈጸም በአብ፣ በወልድ እና በመንፈስ ቅዱስ ስም በውኃ መጠመቃቸውንና ወደ ቅዱሳን ህብረት መቀላቀላቸውን የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን በደስታ ታረጋግጣለች።',
+          'Having publicly confessed Jesus Christ as personal Lord and Savior and in joyful obedience to His Great Commission, was solemnly baptized in water in the Name of the Father, and of the Son, and of the Holy Spirit before the witnesses and congregation of Ethiopia Misgana Evangelical Church — Yaye Local Church.',
+          'Mootichanna Gatisaanchu Yesuusi Kiristoosi uminsa gatisaancho asse adhe, amma\'naanote gubae albaanni ammanasi xawise naqaashshe, Mootichu hajajora hajajame Anni, Beettunna Qullaawu Ayyaani su\'minni wayinni cuu\'maminota Yaye Axxibiya Beetete Kiristaane hagiirrunni buuxissanno.'
+        ),
+        body2: L(lang,
+          'በክርስቶስ ኢየሱስ አዲስ ፍጥረት ሆነው በቅድስና፣ በእምነትና በመንፈስ ቅዱስ ኃይል ጸንተው እስከ መጨረሻው እንዲመላለሱ ቤተክርስቲያኒቱ በጸሎት ትባርካቸዋለች።',
+          'May you walk continually in the newness of life, rooted in God\'s Word, led by the Holy Spirit, and shining as a faithful witness of Christ\'s redeeming grace.',
+          'Yesuusi Kiristoosi giddo haaro kalaqama ikke, Qullaawu Ayyaani wolqanni qullaawimmatenna ammanatenni jeefo geeshsha ha\'ranno gede beetete kiristaane huucattotenni maassitanno.'
+        ),
+        verse1: L(lang,
+          '«እንግዲህ ሂዱና አሕዛብን ሁሉ በአብ በወልድና በመንፈስ ቅዱስ ስም እያጠመቃችኋቸው፥ ያዘዝኋችሁንም ሁሉ እንዲጠብቁ እያስተማራችኋቸው ደቀ መዛሙርት አድርጓቸው።»',
+          '"Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit, teaching them to obey everything I have commanded you."',
+          '"Konni daafira hadhine manna baala Anni, Beettunna Qullaawu Ayyaani su\'minni cuu\'massitanni, hajajoommo\'nere baala agadhanno gede rosiissitanni rosaano assino."'
+        ),
+        ref1: L(lang, '— የማቴዎስ ወንጌል 28:19–20', '— Matthew 28:19–20', '— Maatewoosi 28:19–20'),
+        verse2: L(lang,
+          '«እንግዲህ ክርስቶስ በአብ ክብር ከሙታን እንደ ተነሣ እንዲሁ እኛም በአዲስ ሕይወት እንድንመላለስ፥ ከሞቱ ጋር አንድ እንሆን ዘንድ በጥምቀት ከእርሱ ጋር ተቀበርን።» — ሮሜ 6:4',
+          '"We were therefore buried with him through baptism into death in order that, just as Christ was raised from the dead through the glory of the Father, we too may live a new life." — Romans 6:4',
+          '"Kiristoosi Anni ayirrinyiinni reyotenni kai gede ninkeno haaro heeshshonni hee\'neemmo gede, cuu\'matenni isi ledo madaarammoonke." — Roome 6:4'
+        ),
+        sealLabel: 'HOLY BAPTISM',
+        icon: '🕊️'
+      },
+      marriage: {
+        badge: L(lang, '✦ በእግዚአብሔር ፊት የጸና የቅዱስ ጋብቻ ቃል ኪዳን ✦', '✦ SACRED COVENANT OF HOLY MATRIMONY ✦', '✦ MAGANU ALBAANNI KAAJJINO ADHAMATE QAALE ✦'),
+        title: L(lang, 'የቅዱስ ጋብቻ የምስክር ወረቀት', 'CERTIFICATE OF HOLY MATRIMONY', 'QULLAAWU ADHAMATE SARTIFikeete'),
+        intro: L(lang, 'ይህ የቅዱስ ጋብቻ የምስክር ወረቀት በሕያው እግዚአብሔርና በምስክሮች ፊት አንድ ሥጋ የሆኑትን', 'This Sacred Certificate of Holy Matrimony Solemnly Certifies That', 'Kuni Qullaawu Adhamate Naqaashi Woraqati Maganunna naqaashu albaanni mittu maala ikkino'),
+        body1: L(lang,
+          'በኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን በቅዱስ መጽሐፍ ሥርዓት መሠረት በእግዚአብሔር፣ በቤተክርስቲያን አመራር እና በተሰበሰበው ጉባኤ ፊት በፍቅር፣ በታማኝነትና በመከባበር ዕድሜ ልክ አብረው ለመኖር የቅዱስ ጋብቻ ቃል ኪዳን መፈጸማቸውንና ጋብቻቸው በጸሎት መባረኩን ቤተክርስቲያኒቱ በይፋ ታረጋግጣለች።',
+          'Were solemnly united together in the sacred covenant of Holy Matrimony according to the Holy Scriptures and the ordinances of Ethiopia Misgana Evangelical Church — Yaye Local Church, pledging lifelong love, faithfulness, honor, and godly devotion before Almighty God and the assembled witnesses.',
+          'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya giddo Qullaawu Maxaafi seeri garinni Maganu, cimeeyyenna gubae albaanni baxillinni, ammanammatenninna ayirrisamatenni heeshshonsa wo\'ma ledo hee\'rate Qullaawu Adhamate qaale e\'inota beetete kiristaane buuxissanno.'
+        ),
+        body2: L(lang,
+          'ጌታ ኢየሱስ ክርስቶስ የቤታችሁ መሠረትና ራስ ይሁን፤ ትዳራችሁን በሰላም፣ በደስታ፣ በመተሳሰብና በዘር በረከት ይሙላው።',
+          'May the Lord Jesus Christ be the eternal cornerstone of your home, crowning your union with unwavering peace, joy, mutual grace, and generational blessing.',
+          'Mootichu Yesuusi Kiristoosi minikkinni xinta ikko; adhamakki keerunni, hagiirrunninna maassotenni wonsho.'
+        ),
+        verse1: L(lang,
+          '«እግዚአብሔር ያጣመረውን እንግዲህ ሰው አይለየው። … ስለዚህ አንድ ሥጋ ናቸው እንጂ ወደ ፊት ሁለት አይደሉም።»',
+          '"Therefore what God has joined together, let no one separate. So they are no longer two, but one flesh."',
+          '"Konni daafira Maganu xaadisino manna mannu dibabbado; insa lamu dikkino mittu maalaati."'
+        ),
+        ref1: L(lang, '— የማርቆስ ወንጌል 10:8–9', '— Mark 10:8–9', '— Maarqoosi 10:8–9'),
+        verse2: L(lang,
+          '«ፍቅር ይታገሣል፥ ቸርነትንም ያደርጋል፤ … ሁሉን ይታገሣል፥ ሁሉን ያምናል፥ ሁሉን ተስፋ ያደርጋል፥ በሁሉ ይጸናል።» — 1ኛ ቆሮንቶስ 13:4–7 • «በሦስትም የተገመደ ገመድ ፈጥኖ አይበጠስም።» — መክብብ 4:12',
+          '"Love is patient, love is kind... It always protects, always trusts, always hopes, always perseveres." — 1 Corinthians 13:4–7 • "A cord of three strands is not quickly broken." — Ecclesiastes 4:12',
+          '"Baxillu cincanno, danchummanno assanno; baala cincanno, baala ammananno, baala hexxanno." — 1 Qorontoosi 13:4–7 • "Sase wodoronni xaxamino wodoro rakke dicittanno." — Lallawa 4:12'
+        ),
+        sealLabel: 'HOLY MATRIMONY',
+        icon: '💍'
+      }
+    };
+
+    const cfg = CERT_CONFIG[certKey];
+    const safeSlug = `${certKey}-${certNo}`.replace(/[^a-zA-Z0-9_-]/g, '_');
 
     res.send(`<!DOCTYPE html>
 <html lang="${lang}">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Certificate — ${name}</title></head>
-<body style="padding:18px;">
-  <div style="max-width:780px;margin:0 auto;">${renderLangSwitcherBar(req, lang)}</div>
-  <form method="GET" action="/certificate" class="no-print" style="max-width:780px;margin:0 auto 16px;display:flex;gap:8px;flex-wrap:wrap;">
-    <input type="hidden" name="lang" value="${lang}" />
-    <input name="name" placeholder="${L(lang, 'ሙሉ ስም...', 'Full Name...', 'Wo\'ma Su\'ma...')}" value="${name}" style="flex:1;padding:9px;" />
-    <select name="type" style="padding:9px;">
-      <option value="${L(lang,'የአገልግሎት ምስጋና የምስክር ወረቀት','Certificate of Ministry Appreciation','Soqqanshote Galatu Sartifikeete')}">${L(lang,'የአገልግሎት ምስጋና','Ministry Appreciation','Soqqanshote Galata')}</option>
-      <option value="${L(lang,'የቅዱስ ጥምቀት የምስክር ወረቀት','Certificate of Holy Baptism','Qullaawu Cuu\'mate Sartifikeete')}">${L(lang,'የጥምቀት ሰርተፊኬት','Baptism Certificate','Cuu\'mate Sartifikeete')}</option>
-      <option value="${L(lang,'የቅዱስ ጋብቻ የምስክር ወረቀት','Certificate of Holy Marriage','Qullaawu Adhamate Sartifikeete')}">${L(lang,'የጋብቻ ሰርተፊኬት','Marriage Certificate','Adhamate Sartifikeete')}</option>
-    </select>
-    <input name="date" value="${date}" style="padding:9px;" />
-    <button type="submit" class="btn-primary">${L(lang, 'አዘጋጅ', 'Generate', 'Qixxeessi')}</button>
-    <button type="button" onclick="window.print()" class="btn-success">🖨️ Print / PDF</button>
-  </form>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${cfg.title} — ${name}</title>
+  <style>
+    .cert-studio-panel {
+      max-width: 920px; margin: 0 auto 18px;
+      background: rgba(11, 25, 44, 0.92); color: #fff;
+      border: 1.5px solid rgba(212, 175, 55, 0.55); border-radius: 18px;
+      padding: 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    }
+    .cert-type-tabs {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .cert-tab {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 14px; border-radius: 14px; text-decoration: none !important;
+      font-weight: 800; font-size: 0.86rem; color: #fff !important;
+      border: 1.5px solid rgba(255,255,255,0.28); opacity: 0.82;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .cert-tab:hover, .cert-tab.active { opacity: 1; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+    .cert-tab-min { background: linear-gradient(135deg, #0b192c, #1e3a8a, #b45309); }
+    .cert-tab-bap { background: linear-gradient(135deg, #0c4a6e, #0284c7, #06b6d4); }
+    .cert-tab-mar { background: linear-gradient(135deg, #7f1d1d, #be123c, #d97706); }
+    .cert-tab.active { border: 2px solid #fef08a; }
 
-  <div class="yaye-cert-frame">
-    <img src="/logo.png" alt="Church Logo" style="width:72px;height:72px;border-radius:50%;border:3px solid #d4af37;object-fit:cover;" onerror="this.style.display='none'" />
-    <h2 style="margin:10px 0 4px;color:#0b192c;">${L(lang, 'የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ', 'Ethiopia Misgana Evangelical Church — Yaye Local Church', 'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya')}</h2>
-    <div class="yaye-cross-divider"><span class="yaye-cross-icon">✝</span></div>
-    <h1 style="color:#1e3a8a;font-size:1.6rem;margin:8px 0;">${type}</h1>
-    <p style="font-size:1.05rem;margin:14px 0 6px;">${L(lang, 'ይህ የምስክር ወረቀት ለተከበሩ', 'This certificate is proudly presented to', 'Kuni naqaashu woraqati uyinoonnihu')}</p>
-    <div style="font-size:1.8rem;font-weight:800;color:#0b192c;border-bottom:2px solid #d4af37;display:inline-block;padding:4px 28px;margin:6px 0 14px;">${name}</div>
-    <p style="max-width:580px;margin:0 auto 28px;line-height:1.7;">${L(lang,
-      'በያዬ አጥቢያ ቤተክርስቲያን በታማኝነትና በትጋት ላበረከቱት መንፈሳዊ አገልግሎትና ምስክርነት በቤተክርስቲያኒቱ ስም ተሰጥቷል።',
-      'In recognition of faithful Christian witness and dedicated spiritual service at Yaye Local Church.',
-      'Yaye Axxibiya Beetete Kiristaanera ammanammatenninna diinaggaawimmatenni assinohu ayyaanaamittete soqqanshora uyinoonni.'
-    )}</p>
-    <div style="display:flex;justify-content:space-around;margin-top:34px;flex-wrap:wrap;gap:20px;">
-      <div>_______________________<br/><strong>${L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo')}</strong></div>
-      <div>${L(lang, 'ቀን', 'Date', 'Barra')}: <strong>${date}</strong><br/><span style="color:#b45309;font-size:0.82rem;">[${L(lang, 'የቤተክርስቲያኑ ማህተም', 'Official Church Seal', 'Beetete Kiristaane Maahatame')}]</span></div>
-      <div>_______________________<br/><strong>${L(lang, 'የአጥቢያው ጸሐፊ', 'Church Secretary', 'Axxibiyu Borreessaanchu')}</strong></div>
+    .cert-form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px; margin-bottom: 10px;
+    }
+    .cert-form-grid input, .cert-form-grid select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 0.86rem; box-sizing: border-box; margin: 0;
+    }
+    .cert-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px;
+    }
+    .cert-btn {
+      border: none; border-radius: 999px; padding: 10px 18px; font-weight: 800;
+      font-size: 0.84rem; cursor: pointer; color: #fff; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.24);
+    }
+
+    /* ================= BASE CERTIFICATE STAGE ================= */
+    .cert-canvas {
+      max-width: 920px; margin: 0 auto 24px; position: relative; overflow: hidden;
+      padding: 36px 38px 30px; box-sizing: border-box; text-align: center;
+      box-shadow: 0 24px 58px rgba(7, 15, 35, 0.42);
+      font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', Georgia, serif;
+    }
+    .cert-inner {
+      position: relative; z-index: 3; padding: 28px 26px 22px; box-sizing: border-box;
+    }
+    .cert-watermark {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 260px; height: 260px; opacity: 0.055; pointer-events: none; z-index: 1;
+      border-radius: 50%; object-fit: cover;
+    }
+    .cert-svg-deco {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
+    }
+    .cert-eth-strip {
+      position: absolute; top: 0; left: 0; right: 0; height: 7px; display: flex; z-index: 5;
+    }
+    .cert-eth-strip span:nth-child(1) { flex: 1; background: #15803d; }
+    .cert-eth-strip span:nth-child(2) { flex: 1; background: #facc15; }
+    .cert-eth-strip span:nth-child(3) { flex: 1; background: #dc2626; }
+
+    /* =====================================================================
+       STYLE 1: MINISTRY APPRECIATION — ROYAL NAVY & 24K GOLD PARCHMENT
+       Shape: Sculpted Imperial Bevel (28px 8px 28px 8px) + Royal Header Crest
+       ===================================================================== */
+    .cert-style-ministry {
+      background:
+        radial-gradient(circle at 12% 14%, rgba(250, 204, 21, 0.22), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(30, 58, 138, 0.16), transparent 44%),
+        repeating-linear-gradient(45deg, rgba(180, 83, 9, 0.03) 0, rgba(180, 83, 9, 0.03) 1px, transparent 1px, transparent 16px),
+        linear-gradient(145deg, #fffef9 0%, #fffbeb 54%, #fef3c7 100%);
+      border: 8px double #b45309;
+      border-radius: 28px 8px 28px 8px;
+      color: #0f172a;
+    }
+    .cert-style-ministry .cert-inner {
+      border: 2px solid #d4af37;
+      border-radius: 20px 4px 20px 4px;
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .cert-style-ministry .cert-top-banner {
+      background: linear-gradient(115deg, #07142b 0%, #1e3a8a 58%, #92400e 100%);
+      color: #ffffff; padding: 14px 20px; border-radius: 16px 4px 16px 4px;
+      border: 2px solid #d4af37; margin-bottom: 16px;
+    }
+    .cert-style-ministry .cert-badge-pill {
+      background: linear-gradient(135deg, #b45309, #fbbf24, #d97706);
+      color: #07142b; border: 1.5px solid #fef08a;
+    }
+    .cert-style-ministry .cert-title { color: #1e3a8a; }
+    .cert-style-ministry .cert-recipient { color: #07142b; border-bottom: 3px double #d4af37; }
+    .cert-style-ministry .cert-verse-box {
+      background: linear-gradient(135deg, #0b192c, #1e3a8a);
+      color: #fef9c3; border: 2px solid #d4af37; border-radius: 16px 4px 16px 4px;
+    }
+    .cert-style-ministry .cert-verse2-box {
+      background: rgba(254, 243, 199, 0.72); color: #78350f; border-left: 4px solid #b45309;
+    }
+    .cert-style-ministry .cert-medal {
+      background: conic-gradient(from 0deg, #92400e, #fef08a, #d97706, #fde047, #92400e);
+      color: #07142b; border: 3px double #78350f;
+    }
+
+    /* =====================================================================
+       STYLE 2: HOLY BAPTISM — CELESTIAL LIVING-WATER SANCTUARY ARCH
+       Shape: Cathedral Sanctuary Arch (48px 48px 18px 18px) + Flowing Waves
+       ===================================================================== */
+    .cert-style-baptism {
+      background:
+        radial-gradient(circle at 50% 6%, rgba(56, 189, 248, 0.28), transparent 50%),
+        radial-gradient(circle at 86% 90%, rgba(14, 165, 233, 0.22), transparent 46%),
+        linear-gradient(165deg, #f0f9ff 0%, #ffffff 52%, #e0f2fe 100%);
+      border: 8px solid #0369a1;
+      border-radius: 48px 48px 18px 18px;
+      color: #0c4a6e;
+    }
+    .cert-style-baptism .cert-inner {
+      border: 2px solid #38bdf8;
+      border-radius: 38px 38px 12px 12px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .cert-style-baptism .cert-top-banner {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #06b6d4 100%);
+      color: #ffffff; padding: 15px 20px; border-radius: 32px 32px 12px 12px;
+      border: 2px solid #bae6fd; margin-bottom: 16px;
+    }
+    .cert-style-baptism .cert-badge-pill {
+      background: linear-gradient(135deg, #e0f2fe, #ffffff);
+      color: #0369a1; border: 1.5px solid #38bdf8;
+    }
+    .cert-style-baptism .cert-title { color: #0369a1; }
+    .cert-style-baptism .cert-recipient { color: #0c4a6e; border-bottom: 3px solid #0284c7; }
+    .cert-style-baptism .cert-verse-box {
+      background: linear-gradient(135deg, #0c4a6e, #0284c7);
+      color: #f0f9ff; border: 2px solid #7dd3fc; border-radius: 26px 26px 10px 10px;
+    }
+    .cert-style-baptism .cert-verse2-box {
+      background: rgba(224, 242, 254, 0.78); color: #0c4a6e; border-left: 4px solid #0284c7;
+    }
+    .cert-style-baptism .cert-medal {
+      background: radial-gradient(circle, #e0f2fe 0%, #38bdf8 65%, #0369a1 100%);
+      color: #082f49; border: 3px double #0369a1;
+    }
+
+    /* =====================================================================
+       STYLE 3: HOLY MARRIAGE — ROYAL BURGUNDY, CHAMPAGNE & ROSE-GOLD COVENANT
+       Shape: Romantic Pillowed Frame (34px 12px 34px 12px) + Rose-Gold Accent
+       ===================================================================== */
+    .cert-style-marriage {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(244, 63, 94, 0.2), transparent 44%),
+        radial-gradient(circle at 86% 88%, rgba(251, 191, 36, 0.24), transparent 46%),
+        linear-gradient(150deg, #fff5f7 0%, #ffffff 48%, #fef2f2 100%);
+      border: 8px double #9f1239;
+      border-radius: 34px 12px 34px 12px;
+      color: #4c0519;
+    }
+    .cert-style-marriage .cert-inner {
+      border: 2px solid #f43f5e;
+      outline: 2px solid #fbbf24;
+      outline-offset: -8px;
+      border-radius: 24px 8px 24px 8px;
+      background: rgba(255, 253, 253, 0.84);
+    }
+    .cert-style-marriage .cert-top-banner {
+      background: linear-gradient(125deg, #7f1d1d 0%, #be123c 52%, #b45309 100%);
+      color: #ffffff; padding: 15px 20px; border-radius: 20px 6px 20px 6px;
+      border: 2px solid #fde68a; margin-bottom: 16px;
+    }
+    .cert-style-marriage .cert-badge-pill {
+      background: linear-gradient(135deg, #ffe4e6, #fef3c7);
+      color: #881337; border: 1.5px solid #f59e0b;
+    }
+    .cert-style-marriage .cert-title { color: #9f1239; }
+    .cert-style-marriage .cert-recipient { color: #4c0519; border-bottom: 3px double #be123c; }
+    .cert-style-marriage .cert-verse-box {
+      background: linear-gradient(135deg, #881337, #be123c, #b45309);
+      color: #fffbeb; border: 2px solid #fde68a; border-radius: 22px 6px 22px 6px;
+    }
+    .cert-style-marriage .cert-verse2-box {
+      background: rgba(255, 228, 230, 0.72); color: #881337; border-left: 4px solid #be123c;
+    }
+    .cert-style-marriage .cert-medal {
+      background: conic-gradient(from 0deg, #9f1239, #fde68a, #e11d48, #fbbf24, #9f1239);
+      color: #ffffff; border: 3px double #fde68a; text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    }
+
+    /* Shared Typography & Elements inside Certificate */
+    .cert-org-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+    }
+    .cert-org-logo {
+      width: 64px !important; height: 64px !important; max-width: 64px !important; max-height: 64px !important;
+      border-radius: 50%; object-fit: cover; background: #fff; border: 3px solid #fef08a; flex-shrink: 0;
+    }
+    .cert-badge-pill {
+      display: inline-block; padding: 5px 16px; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.8px; margin-bottom: 8px;
+    }
+    .cert-title {
+      font-size: 1.75rem; font-weight: 900; margin: 4px 0 10px; letter-spacing: 0.3px;
+    }
+    .cert-intro {
+      font-size: 0.96rem; margin: 4px 0 8px; color: #334155; font-weight: 600;
+    }
+    .cert-recipient {
+      display: inline-block; font-size: 1.9rem; font-weight: 900; padding: 4px 32px 6px;
+      margin: 2px 0 6px; line-height: 1.25;
+    }
+    .cert-sub-pill {
+      font-size: 0.88rem; font-weight: 700; color: #475569; margin-bottom: 14px;
+    }
+    .cert-body-p {
+      max-width: 720px; margin: 0 auto 10px; font-size: 0.96rem; line-height: 1.75; color: #1e293b;
+    }
+    .cert-blessing-p {
+      max-width: 680px; margin: 0 auto 16px; font-size: 0.9rem; line-height: 1.65; color: #334155; font-style: italic; font-weight: 600;
+    }
+    .cert-verse-box {
+      max-width: 730px; margin: 0 auto 10px; padding: 14px 20px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+    }
+    .cert-verse-text { font-size: 1rem; font-weight: 700; line-height: 1.6; }
+    .cert-verse-ref { font-size: 0.84rem; font-weight: 800; color: #fef08a; margin-top: 5px; }
+    .cert-verse2-box {
+      max-width: 730px; margin: 0 auto 16px; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.82rem; line-height: 1.55; text-align: left; font-weight: 600;
+    }
+    .cert-meta-bar {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;
+      font-size: 0.82rem; color: #334155; margin-bottom: 18px;
+      padding: 8px 14px; background: rgba(241, 245, 249, 0.8); border-radius: 12px;
+    }
+    .cert-footer-row {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 16px; padding-top: 14px; border-top: 1.5px dashed #cbd5e1;
+    }
+    .cert-sig-col { flex: 1; min-width: 150px; text-align: center; font-size: 0.82rem; }
+    .cert-medal {
+      width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; flex-direction: column; font-size: 0.58rem; font-weight: 900;
+      letter-spacing: 0.4px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); flex-shrink: 0;
+    }
+    .cert-qr-wrap {
+      display: flex; align-items: center; gap: 8px; background: #fff; padding: 5px 8px;
+      border-radius: 10px; border: 1.5px solid #cbd5e1; text-align: left; font-size: 0.66rem; color: #475569;
+    }
+    .cert-qr-wrap img { width: 58px; height: 58px; display: block; }
+
+    @media (max-width: 600px) {
+      .cert-canvas { padding: 16px 12px; }
+      .cert-inner { padding: 16px 12px; }
+      .cert-title { font-size: 1.28rem; }
+      .cert-recipient { font-size: 1.38rem; padding: 4px 14px; }
+      .cert-body-p { font-size: 0.86rem; }
+    }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .no-print, .cert-studio-panel, .yaye-lang-bar, .yaye-mobile-nav, .yaye-ambient-bg { display: none !important; }
+      .cert-canvas { max-width: 100% !important; margin: 0 !important; box-shadow: none !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body style="padding:16px;">
+  <div style="max-width:920px;margin:0 auto;">${renderLangSwitcherBar(req, lang)}</div>
+
+  <!-- INTERACTIVE 3-CERTIFICATE STUDIO CONTROLS -->
+  <div class="cert-studio-panel no-print">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+      <strong style="font-size:1rem;color:#fef08a;">📜 ${L(lang, 'የያዬ አጥቢያ ባለ3-ዓይነት ዘመናዊ ሰርተፊኬት ስቱዲዮ', 'Yaye Church 3-Style Official Certificate Studio', 'Yaye Axxibiya 3-Gosa Sartifikeete Istudiyo')}</strong>
+      <a href="/secretary?lang=${lang}" style="color:#7dd3fc;font-weight:700;font-size:0.82rem;text-decoration:none;">&larr; ${L(lang, 'ወደ ጸሐፊ ዳሽቦርድ', 'Secretary Dashboard', 'Borreessaanchu')}</a>
+    </div>
+
+    <div class="cert-type-tabs">
+      <a href="/certificate?kind=ministry&lang=${lang}" class="cert-tab cert-tab-min ${certKey === 'ministry' ? 'active' : ''}">🏆 ${L(lang, '1. የአገልግሎት ምስጋና', '1. Ministry Appreciation', '1. Soqqanshote Galata')}</a>
+      <a href="/certificate?kind=baptism&lang=${lang}" class="cert-tab cert-tab-bap ${certKey === 'baptism' ? 'active' : ''}">🕊️ ${L(lang, '2. የቅዱስ ጥምቀት ሰርተፊኬት', '2. Holy Baptism', '2. Qullaawu Cuu\'ma')}</a>
+      <a href="/certificate?kind=marriage&lang=${lang}" class="cert-tab cert-tab-mar ${certKey === 'marriage' ? 'active' : ''}">💍 ${L(lang, '3. የቅዱስ ጋብቻ ሰርተፊኬት', '3. Holy Matrimony', '3. Qullaawu Adhama')}</a>
+    </div>
+
+    <form method="GET" action="/certificate">
+      <input type="hidden" name="lang" value="${lang}" />
+      <div class="cert-form-grid">
+        <select name="kind">
+          <option value="ministry" ${certKey === 'ministry' ? 'selected' : ''}>🏆 ${L(lang, 'የአገልግሎት ምስጋና (Royal Gold)', 'Ministry Appreciation (Royal Gold)', 'Soqqanshote Galata')}</option>
+          <option value="baptism" ${certKey === 'baptism' ? 'selected' : ''}>🕊️ ${L(lang, 'የቅዱስ ጥምቀት (Sanctuary Blue)', 'Holy Baptism (Sanctuary Blue)', 'Qullaawu Cuu\'ma')}</option>
+          <option value="marriage" ${certKey === 'marriage' ? 'selected' : ''}>💍 ${L(lang, 'የቅዱስ ጋብቻ (Royal Rose-Gold)', 'Holy Matrimony (Royal Rose-Gold)', 'Qullaawu Adhama')}</option>
+        </select>
+        <input name="name" value="${name}" placeholder="${certKey === 'marriage' ? L(lang, 'የሙሽራው እና የሙሽሪት ሙሉ ስም *', 'Groom & Bride Full Names *', 'Adhamaano Su\'ma *') : L(lang, 'የተሸላሚው / ተጠማቂው ሙሉ ስም *', 'Recipient Full Name *', 'Wo\'ma Su\'ma *')}" required />
+        <input name="subtitle" value="${subtitle}" placeholder="${L(lang, 'የአገልግሎት ዘርፍ / ቦታ / ዝርዝር', 'Ministry Role / Place / Details', 'Soqqanshote Kifle / Darga')}" />
+        <input name="officiant" value="${officiant}" placeholder="${L(lang, 'አጥማቂ / አጋቢ መጋቢ ወይም ኃላፊ', 'Officiating Minister', 'Massagaanchu / Cimeessa')}" />
+        <input name="date" value="${date}" placeholder="${L(lang, 'ቀን (በኢትዮጵያ ዓ.ም)', 'Date (E.C.)', 'Barra')}" />
+        <input name="witnesses" value="${witnesses}" placeholder="${L(lang, 'ምስክሮች (Optional)', 'Witnesses (Optional)', 'Naqaasha (Optional)')}" />
+      </div>
+      <div class="cert-actions">
+        <button type="submit" class="cert-btn" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);">✨ ${L(lang, 'ሰርተፊኬቱን አዘጋጅ', 'Generate Certificate', 'Sartifikeete Qixxeessi')}</button>
+        <button type="button" onclick="downloadCertPng()" class="cert-btn" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b192c;">⬇️ ${L(lang, 'በከፍተኛ ጥራት PNG አውርድ', 'Download High-Res PNG', 'PNG Fushshi')}</button>
+        <button type="button" onclick="window.print()" class="cert-btn" style="background:linear-gradient(135deg,#15803d,#10b981);">🖨️ ${L(lang, 'አትም / Save PDF', 'Print / Save PDF', 'Attami / PDF')}</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ==================== CERTIFICATE CANVAS ==================== -->
+  <div id="yaye-cert-canvas" class="cert-canvas cert-style-${certKey}">
+    <div class="cert-eth-strip"><span></span><span></span><span></span></div>
+    <img src="/logo.png" alt="" class="cert-watermark" onerror="this.style.display='none'" />
+
+    ${certKey === 'baptism' ? `
+      <svg class="cert-svg-deco" viewBox="0 0 900 620" preserveAspectRatio="none">
+        <path d="M0,565 Q225,520 450,565 T900,555 L900,620 L0,620 Z" fill="rgba(14,165,233,0.12)"/>
+        <path d="M0,585 Q225,545 450,585 T900,575 L900,620 L0,620 Z" fill="rgba(2,132,199,0.14)"/>
+      </svg>` : (certKey === 'marriage' ? `
+      <svg class="cert-svg-deco" viewBox="0 0 900 620" preserveAspectRatio="none">
+        <circle cx="72" cy="72" r="56" fill="none" stroke="rgba(244,63,94,0.16)" stroke-width="2"/>
+        <circle cx="828" cy="548" r="64" fill="none" stroke="rgba(245,158,11,0.18)" stroke-width="2"/>
+        <path d="M24,24 L95,24 M24,24 L24,95 M876,596 L805,596 M876,596 L876,525" stroke="rgba(190,18,60,0.28)" stroke-width="3"/>
+      </svg>` : `
+      <svg class="cert-svg-deco" viewBox="0 0 900 620" preserveAspectRatio="none">
+        <polygon points="0,0 110,0 0,110" fill="rgba(180,83,9,0.12)"/>
+        <polygon points="900,0 790,0 900,110" fill="rgba(30,58,138,0.12)"/>
+        <polygon points="0,620 110,620 0,510" fill="rgba(30,58,138,0.12)"/>
+        <polygon points="900,620 790,620 900,510" fill="rgba(180,83,9,0.12)"/>
+      </svg>`)}
+
+    <div class="cert-inner">
+      <div class="cert-top-banner">
+        <div class="cert-org-row">
+          <img src="/logo.png" alt="Logo" class="cert-org-logo" onerror="this.style.display='none'" />
+          <div style="text-align:left;">
+            <div style="font-size:1.15rem;font-weight:900;color:#ffffff;line-height:1.25;">የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ</div>
+            <div style="font-size:0.78rem;font-weight:800;color:#fef08a;letter-spacing:0.6px;margin-top:2px;">ETHIOPIA MISGANA EVANGELICAL CHURCH • YAYE LOCAL CHURCH</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-badge-pill">${cfg.badge}</div>
+      <h1 class="cert-title">${cfg.icon} ${cfg.title}</h1>
+
+      <div class="cert-intro">${cfg.intro}</div>
+      <div class="cert-recipient">${name}</div>
+      <div class="cert-sub-pill">${subtitle}</div>
+
+      <p class="cert-body-p">${cfg.body1}</p>
+      <p class="cert-blessing-p">${cfg.body2}</p>
+
+      <!-- PRIMARY SCRIPTURE VERSE BANNER -->
+      <div class="cert-verse-box">
+        <div class="cert-verse-text">${cfg.verse1}</div>
+        <div class="cert-verse-ref">${cfg.ref1}</div>
+      </div>
+
+      <!-- SECONDARY SUPPORTING BIBLE VERSE -->
+      <div class="cert-verse2-box">📖 ${cfg.verse2}</div>
+
+      <!-- OFFICIAL METADATA STRIP -->
+      <div class="cert-meta-bar">
+        <span>📅 <strong>${L(lang, 'ቀን', 'Date', 'Barra')}:</strong> ${date}</span>
+        <span>🔖 <strong>${L(lang, 'ቁጥር', 'Cert No', 'Kiiro')}:</strong> ${certNo}</span>
+        <span>⛪ <strong>${L(lang, 'አገልጋይ / አስፈጻሚ', 'Officiant', 'Cimeessa')}:</strong> ${officiant}</span>
+        ${witnesses ? `<span>👥 <strong>${L(lang, 'ምስክሮች', 'Witnesses', 'Naqaasha')}:</strong> ${witnesses}</span>` : ''}
+      </div>
+
+      <!-- SIGNATURES, EMBOSSED MEDAL & QR VERIFICATION -->
+      <div class="cert-footer-row">
+        <div class="cert-sig-col">
+          ${(sealInfo.apply_to_docs && sealInfo.signature_file) ? `<img src="/files/${encodeURIComponent(sealInfo.signature_file)}" style="max-height:46px;display:block;margin:0 auto 2px;" />` : '<div style="height:30px;"></div>'}
+          <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:800;">${escHtml(sealInfo.chair_name || L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo'))}</div>
+          <div style="font-size:0.72rem;color:#64748b;">${L(lang, 'የአጥቢያው ሊቀመንበር', 'Church Chairperson', 'Axxibiyu Umo')}</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:12px;justify-content:center;">
+          ${(sealInfo.apply_to_docs && sealInfo.seal_file)
+            ? `<img src="/files/${encodeURIComponent(sealInfo.seal_file)}" style="width:86px;height:86px;object-fit:contain;" />`
+            : `<div class="cert-medal"><span style="font-size:1.35rem;">${cfg.icon}</span><span>YAYE CHURCH</span><span>${cfg.sealLabel}</span><span>OFFICIAL</span></div>`}
+          <div class="cert-qr-wrap">
+            <img src="${qrSrc}" alt="QR" />
+            <div><strong>VERIFIED</strong><br/>${certNo}<br/>Yaye Church</div>
+          </div>
+        </div>
+
+        <div class="cert-sig-col">
+          <div style="height:30px;"></div>
+          <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:800;">${L(lang, 'የአጥቢያው ጸሐፊ', 'Church Secretary', 'Axxibiyu Borreessaanchu')}</div>
+          <div style="font-size:0.72rem;color:#64748b;">${L(lang, 'ፊርማና ማህተም', 'Signature & Seal', 'Furmaata')}</div>
+        </div>
+      </div>
     </div>
   </div>
-  <div class="no-print" style="text-align:center;margin-top:14px;"><a href="/?lang=${lang}" style="color:#fef08a;font-weight:700;">&larr; ${L(lang, 'ወደ መነሻ', 'Home', 'Umi Qoola')}</a></div>
+
+  <div class="no-print" style="text-align:center;margin-top:12px;">
+    <a href="/?lang=${lang}" style="color:#fef08a;font-weight:700;">&larr; ${L(lang, 'ወደ ዋናው ገጽ ተመለስ', 'Back to Home', 'Umi Qoolira Higi')}</a>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    async function downloadCertPng() {
+      var el = document.getElementById('yaye-cert-canvas');
+      if (!el || typeof html2canvas === 'undefined') { window.print(); return; }
+      try {
+        if (window.showYayeToast) showYayeToast('⏳ Preparing high-resolution Certificate PNG...');
+        var c = await html2canvas(el, { scale: 3, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
+        var a = document.createElement('a');
+        a.download = 'Yaye-Certificate-${safeSlug}.png';
+        a.href = c.toDataURL('image/png', 1.0);
+        document.body.appendChild(a); a.click(); a.remove();
+        if (window.showYayeToast) showYayeToast('✅ Certificate PNG downloaded!');
+      } catch (e) {
+        window.print();
+      }
+    }
+  </script>
 </body></html>`);
   });
 
