@@ -29,9 +29,11 @@ const { esc, money, renderLayout } = require('./ui-theme');
 const { getActiveLang, L, getEthiopianNow, formatRecordEthDateTime, renderLangSwitcherBar } = require('./trilingual-ethiopian');
 
 let sendTelegramAlert = async () => false;
+let sendTelegramChannelBroadcast = async () => false;
 try {
   const upg = require('./upgrade-middleware');
   if (typeof upg.sendTelegramAlert === 'function') sendTelegramAlert = upg.sendTelegramAlert;
+  if (typeof upg.sendTelegramChannelBroadcast === 'function') sendTelegramChannelBroadcast = upg.sendTelegramChannelBroadcast;
 } catch (_) {}
 
 module.exports = function mountEnterprise20Features(app, ctx) {
@@ -47,7 +49,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
     address_en: 'Yaye Local Church, Sidama Region, Ethiopia',
     address_sid: 'Yaye Axxibiya, Sidaamu Qoqqowo, Itiyophiya',
     phone: '+251 916 529 382',
-    telegram_url: 'https://t.me/',
+    telegram_url: 'https://t.me/yayemisiganachurch',
     map_url: 'https://maps.google.com/?q=Yaye+Ethiopia',
     service_times_am: 'እሁድ ጠዋት 3:00–6:00 • ረቡዕ ማታ 11:00–1:00 • ቅዳሜ 8:00–11:00',
     service_times_en: 'Sun 9:00 AM – 12:00 PM • Wed 5:00 PM – 7:00 PM • Sat 2:00 PM – 5:00 PM'
@@ -65,7 +67,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
           address_en: ct.address_en || contactCache.address_en,
           address_sid: ct.address_sid || contactCache.address_sid,
           phone: ct.phone || contactCache.phone,
-          telegram_url: ct.telegram_url || contactCache.telegram_url,
+          telegram_url: (ct.telegram_url && ct.telegram_url !== 'https://t.me/') ? ct.telegram_url : contactCache.telegram_url,
           map_url: ct.map_url || contactCache.map_url,
           service_times_am: ct.service_times_am || contactCache.service_times_am,
           service_times_en: ct.service_times_en || contactCache.service_times_en
@@ -132,10 +134,18 @@ module.exports = function mountEnterprise20Features(app, ctx) {
               <div><strong>📞 ${L(lang, 'ስልክ', 'Phone', 'Bilbila')}:</strong> ${esc(c.phone)}</div>
             </div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <a href="${telHref}" style="background:linear-gradient(135deg,#15803d,#10b981);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:800;font-size:0.82rem;">📞 ${L(lang, 'አሁን ደውል', 'Call Now', 'Xa Bilbili')}</a>
-            <a href="${esc(c.map_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#1d4ed8,#0284c7);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:800;font-size:0.82rem;">🗺️ ${L(lang, 'Google ካርታ', 'Google Maps', 'Google Kaarta')}</a>
-            <a href="${esc(c.telegram_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:800;font-size:0.82rem;">✈️ Telegram</a>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="${esc(c.telegram_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:800;font-size:0.82rem;text-align:center;box-shadow:0 6px 16px rgba(2,132,199,0.4);">✈️ ${L(lang, 'ቴሌግራም ቻናል ተቀላቀል', 'Join Telegram Channel', 'Telegram Chaanele E'a')} (@yayemisiganachurch)</a>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a href="${telHref}" style="background:linear-gradient(135deg,#15803d,#10b981);color:#fff;text-decoration:none;padding:8px 15px;border-radius:999px;font-weight:800;font-size:0.8rem;">📞 ${L(lang, 'አሁን ደውል', 'Call Now', 'Xa Bilbili')}</a>
+                <a href="${esc(c.map_url)}" target="_blank" rel="noopener" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;text-decoration:none;padding:8px 15px;border-radius:999px;font-weight:800;font-size:0.8rem;">🗺️ ${L(lang, 'Google ካርታ', 'Google Maps', 'Google Kaarta')}</a>
+              </div>
+            </div>
+            <a href="${esc(c.telegram_url)}" target="_blank" rel="noopener" style="background:#ffffff;padding:7px;border-radius:14px;text-align:center;text-decoration:none;border:2px solid #38bdf8;box-shadow:0 8px 18px rgba(0,0,0,0.28);flex-shrink:0;">
+              <img src="/qr.png?d=${encodeURIComponent(c.telegram_url)}" alt="Telegram Channel QR" style="width:84px;height:84px;display:block;margin:0 auto;" />
+              <div style="font-size:0.62rem;font-weight:900;color:#0284c7;margin-top:4px;letter-spacing:0.2px;">@YAYEMISIGANACHURCH</div>
+            </a>
           </div>
         </div>
       </section>`;
@@ -322,7 +332,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
       await q('INSERT INTO live_stream_settings (is_live, title, stream_url, platform, updated_by) VALUES ($1,$2,$3,$4,$5)', [isLive, title, url, platform, req.session.user.full_name]);
     }
     await refreshEnterpriseCaches();
-    if (isLive) sendTelegramAlert(`🔴 *ቀጥታ የአምልኮ ስርጭት ተጀምሯል!*\n${title}\nሊንክ: ${url}`);
+    if (isLive) { sendTelegramChannelBroadcast(`🔴 *ቀጥታ የአምልኮ ስርጭት ተጀምሯል!*\n${title}\n▶️ ${url}`); sendTelegramAlert(`🔴 Live started: ${title}`); }
     res.redirect(`/live?saved=1&lang=${lang}`);
   });
 
@@ -1316,7 +1326,7 @@ module.exports = function mountEnterprise20Features(app, ctx) {
   app.post('/secretary/templates/send', requireRole('secretary', 'chairperson', 'elders'), async (req, res) => {
     const lang = getActiveLang(req);
     const msg = xss(req.body.msg || '').slice(0, 1500);
-    if (msg) await sendTelegramAlert(msg);
+    if (msg) { await sendTelegramChannelBroadcast(msg); await sendTelegramAlert(msg); }
     res.redirect(`/secretary/templates?saved=1&lang=${lang}`);
   });
 

@@ -55,6 +55,24 @@ async function sendTelegramAlert(message) {
   } catch (_) { return false; }
 }
 
+async function sendTelegramChannelBroadcast(message) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const channelId = process.env.TELEGRAM_CHANNEL_ID || '@yayemisiganachurch';
+  if (!token || !channelId) return false;
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: channelId,
+        text: `⛪ *የያዬ አጥቢያ ቤተክርስቲያን — Yaye Local Church*\n${message}\n\n🔗 https://t.me/yayemisiganachurch`,
+        parse_mode: 'Markdown'
+      })
+    });
+    return true;
+  } catch (_) { return false; }
+}
+
 function getPwaHeadTags() {
   return `
     <!-- yaye-premium-injected -->
@@ -121,6 +139,7 @@ function renderPublicHeroBanner(options = {}) {
         <a href="/certificate?lang=${lang}" class="yaye-glass-btn">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
         <a href="/my-portal?lang=${lang}" class="yaye-glass-btn">👤 ${L(lang, 'የግል ገጼ', 'My Portal', 'Umi Qoola')}</a>
         <a href="/live?lang=${lang}" class="yaye-glass-btn">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
+        <a href="https://t.me/yayemisiganachurch" target="_blank" rel="noopener" class="yaye-glass-btn" style="background:rgba(14,165,233,0.32) !important;border-color:#7dd3fc !important;">✈️ ${L(lang, 'ቴሌግራም ቻናል', 'Telegram Channel', 'Telegram Chaanele')}</a>
         <a href="/verse-poster?lang=${lang}" class="yaye-glass-btn">🖼️ ${L(lang, 'ጥቅስ ፖስተር', 'Poster', 'Poostere')}</a>
         <a href="/greeting-card?lang=${lang}" class="yaye-glass-btn">🎂 ${L(lang, 'ካርድ', 'Cards', 'Kaarde')}</a>
         <a href="/library?lang=${lang}" class="yaye-glass-btn">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
@@ -343,5 +362,6 @@ module.exports = {
   attachUpgradeRoutes,
   getPwaHeadTags,
   renderPublicHeroBanner,
-  sendTelegramAlert
+  sendTelegramAlert,
+  sendTelegramChannelBroadcast
 };
