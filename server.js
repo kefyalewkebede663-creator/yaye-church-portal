@@ -1,5 +1,6 @@
 /**
- * server.js — Yaye Local Church Portal (Complete 10-Dashboard + 20-Feature Production Server)
+ * server.js — Yaye Local Church Portal (Complete 10-Dashboard + 20 Public + 15 Admin Features)
+ * Zero-Crash Production Server for Render + NeonDB (PostgreSQL)
  */
 try { require('dotenv').config(); } catch (_) {}
 
@@ -53,6 +54,7 @@ pool.on('error', (err) => console.error('[PG Pool Error]', err.message));
 const q = async (text, params = []) => (await pool.query(text, params)).rows;
 const qOne = async (text, params = []) => (await pool.query(text, params)).rows[0] || null;
 
+// Uses existing NeonDB 'session' table (avoids session_pkey conflict)
 app.use(session({
     store: new pgSession({
         pool,
@@ -98,17 +100,100 @@ const saveFileToDb = async (file) => {
 };
 
 async function initDb() {
+    // Core tables
     await q(`CREATE TABLE IF NOT EXISTS stored_files (name TEXT PRIMARY KEY, mime TEXT, data BYTEA, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS staff_users (id SERIAL PRIMARY KEY, role TEXT UNIQUE NOT NULL, username TEXT NOT NULL, full_name TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS activity_logs (id SERIAL PRIMARY KEY, actor_role TEXT, actor_name TEXT, action TEXT, details TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS members (id SERIAL PRIMARY KEY, member_code TEXT UNIQUE NOT NULL, full_name TEXT NOT NULL, gender TEXT, phone TEXT, address TEXT, ministry TEXT, cell_group TEXT, baptism_date TEXT, photo_file TEXT, status TEXT DEFAULT 'Active', created_at TIMESTAMPTZ DEFAULT NOW());`);
-    await q(`CREATE TABLE IF NOT EXISTS finance_records (id SERIAL PRIMARY KEY, tx_type TEXT NOT NULL, category TEXT NOT NULL, amount NUMERIC(12,2) NOT NULL DEFAULT 0, payer_or_payee TEXT, reference_no TEXT, notes TEXT, recorded_by TEXT, verified_by_auditor BOOLEAN DEFAULT FALSE, auditor_note TEXT, tx_date DATE DEFAULT CURRENT_DATE, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS finance_records (id SERIAL PRIMARY KEY, tx_type TEXT NOT NULL, category TEXT NOT NULL, amount NUMERIC(12,2) NOT NULL DEFAULT 0, payer_or_payee TEXT, reference_no TEXT, notes TEXT, recorded_by TEXT, verified_by_auditor BOOLEAN DEFAULT FALSE, flagged_by_auditor BOOLEAN DEFAULT FALSE, auditor_note TEXT, tx_date DATE DEFAULT CURRENT_DATE, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS deacon_offerings (id SERIAL PRIMARY KEY, service_date DATE DEFAULT CURRENT_DATE, service_type TEXT, cash_amount NUMERIC(12,2) DEFAULT 0, digital_amount NUMERIC(12,2) DEFAULT 0, counted_by TEXT, witnesses TEXT, notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS special_gifts (id SERIAL PRIMARY KEY, donor_name TEXT, phone TEXT, purpose TEXT, amount NUMERIC(12,2) DEFAULT 0, payment_method TEXT, transaction_ref TEXT, receipt_file TEXT, status TEXT DEFAULT 'Pending', created_at TIMESTAMPTZ DEFAULT NOW());`);
-    await q(`CREATE TABLE IF NOT EXISTS suggestions (id SERIAL PRIMARY KEY, sender_name TEXT, category TEXT, message TEXT NOT NULL, reply TEXT, is_read BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS suggestions (id SERIAL PRIMARY KEY, sender_name TEXT, category TEXT, message TEXT NOT NULL, reply TEXT, status TEXT DEFAULT 'New', is_read BOOLEAN DEFAULT FALSE, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS elders_requests (id SERIAL PRIMARY KEY, requester_name TEXT NOT NULL, phone TEXT, request_type TEXT, details TEXT NOT NULL, assigned_elder TEXT, status TEXT DEFAULT 'Open', elder_notes TEXT, prayed_count INT DEFAULT 1, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS announcements (id SERIAL PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, category TEXT DEFAULT 'General', event_date TEXT, attachment_file TEXT, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS bank_accounts (id SERIAL PRIMARY KEY, bank_name TEXT NOT NULL, account_name TEXT NOT NULL, account_number TEXT NOT NULL, is_active BOOLEAN DEFAULT TRUE);`);
+
+    // 15 Admin Feature tables
+    await q(`CREATE TABLE IF NOT EXISTS church_assets (
+        id SERIAL PRIMARY KEY,
+        asset_code TEXT,
+        item_name TEXT NOT NULL,
+        category TEXT DEFAULT 'General',
+        quantity INT DEFAULT 1,
+        condition TEXT DEFAULT 'Good',
+        assigned_to TEXT,
+        notes TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+    );`);
+
+    await q(`CREATE TABLE IF NOT EXISTS meeting_minutes (
+        id SERIAL PRIMARY KEY,
+        meeting_date DATE DEFAULT CURRENT_DATE,
+        committee TEXT DEFAULT 'Church Board',
+        title TEXT NOT NULL,
+        decisions TEXT NOT NULL,
+        action_owner TEXT,
+        status TEXT DEFAULT 'Pending',
+        created_by TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+    );`);
+
+    await q(`CREATE TABLE IF NOT EXISTS monthly_budgets (
+        id SERIAL PRIMARY KEY,
+        budget_month TEXT NOT NULL,
+        category TEXT NOT NULL,
+        planned_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        created_by TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE(budget_month, category)
+    );`);
+
+    await q(`CREATE TABLE IF NOT EXISTS service_attendance (
+        id SERIAL PRIMARY KEY,
+        service_date DATE DEFAULT CURRENT_DATE,
+        service_type TEXT NOT NULL,
+        adults INT DEFAULT 0,
+        youth INT DEFAULT 0,
+        children INT DEFAULT 0,
+        new_guests INT DEFAULT 0,
+        total_count INT DEFAULT 0,
+        recorded_by TEXT,
+        notes TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+    );`);
+
+    await q(`CREATE TABLE IF NOT EXISTS duty_rosters (
+        id SERIAL PRIMARY KEY,
+        service_date TEXT NOT NULL,
+        service_type TEXT DEFAULT 'Sunday Main Service',
+        worship_leader TEXT,
+        preacher TEXT,
+        choir_group TEXT,
+        sound_tech TEXT,
+        ushers TEXT,
+        created_by TEXT,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+    );`);
+
+    // Safe column migrations for existing databases
+    const migrations = [
+        "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS flagged_by_auditor BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS auditor_note TEXT",
+        "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS tx_date DATE DEFAULT CURRENT_DATE",
+        "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS verified_by_auditor BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'New'",
+        "ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS reply TEXT",
+        "ALTER TABLE suggestions ADD COLUMN IF NOT EXISTS is_read BOOLEAN DEFAULT FALSE",
+        "ALTER TABLE elders_requests ADD COLUMN IF NOT EXISTS prayed_count INT DEFAULT 1",
+        "ALTER TABLE elders_requests ADD COLUMN IF NOT EXISTS assigned_elder TEXT",
+        "ALTER TABLE elders_requests ADD COLUMN IF NOT EXISTS elder_notes TEXT",
+        "ALTER TABLE members ADD COLUMN IF NOT EXISTS birth_date TEXT",
+        "ALTER TABLE members ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'Active'",
+        "ALTER TABLE members ADD COLUMN IF NOT EXISTS cell_group TEXT"
+    ];
+    for (const sql of migrations) {
+        try { await q(sql); } catch (_) {}
+    }
 
     const defaults = [
         ['chairperson', 'chairperson', 'Yaye Church Chairperson', 'YayeChair2026!'],
@@ -151,7 +236,7 @@ const requireRole = (...roles) => (req, res, next) => {
 
 const ctx = { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity, lazyPruneSessions, requireRole };
 
-// Mount all 20 upgrade routes, public portal, and all 6 staff dashboards
+// Mount 20 public upgrade routes, public portal, and 15-feature staff dashboards
 attachUpgradeRoutes(app, ctx);
 require('./public-portal')(app, ctx);
 require('./staff-dashboards')(app, ctx);
