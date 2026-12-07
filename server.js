@@ -22,9 +22,37 @@ try { compression = require('compression'); } catch (_) {}
 const { attachUpgradeRoutes } = require('./upgrade-middleware');
 const { getActiveLang, normalizeLang } = require('./trilingual-ethiopian');
 
+// Global crash shields (prevents 502 Bad Gateway / Exited with status 1 on Node.js v24)
+process.on('unhandledRejection', (reason) => {
+    console.error('[Unhandled Rejection Caught]', reason && reason.stack ? reason.stack : reason);
+});
+process.on('uncaughtException', (err) => {
+    console.error('[Uncaught Exception Caught]', err && err.stack ? err.stack : err);
+});
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 const isProd = process.env.NODE_ENV === 'production';
+
+// Auto-wrap ALL Express 4 async route handlers so rejected promises never crash the server
+['get', 'post', 'put', 'delete', 'patch'].forEach((method) => {
+    const orig = app[method].bind(app);
+    app[method] = function (routePath, ...handlers) {
+        if (method === 'get' && handlers.length === 0) return orig(routePath);
+        const safeHandlers = handlers.map((fn) => {
+            if (typeof fn !== 'function' || fn.length === 4) return fn;
+            return function wrappedHandler(req, res, next) {
+                try {
+                    const out = fn(req, res, next);
+                    if (out && typeof out.catch === 'function') out.catch(next);
+                } catch (err) {
+                    next(err);
+                }
+            };
+        });
+        return orig(routePath, ...safeHandlers);
+    };
+});
 
 app.set('trust proxy', 1);
 
@@ -253,12 +281,21 @@ const requireRole = (...roles) => (req, res, next) => {
 
 const ctx = { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity, lazyPruneSessions, requireRole };
 
-require('./id-card-system')(app, ctx);
-attachUpgradeRoutes(app, ctx);
-require('./enterprise-20-features')(app, ctx);
-require('./church-22-features')(app, ctx);
-require('./public-portal')(app, ctx);
-require('./staff-dashboards')(app, ctx);
+const safeMount = (modPath, fnOverride) => {
+    try {
+        const fn = fnOverride || require(modPath);
+        if (typeof fn === 'function') fn(app, ctx);
+    } catch (err) {
+        console.error(`[SafeMount Error in ${modPath}]`, err && err.stack ? err.stack : err);
+    }
+};
+
+safeMount('./id-card-system');
+safeMount('./upgrade-middleware', attachUpgradeRoutes);
+safeMount('./enterprise-20-features');
+safeMount('./church-22-features');
+safeMount('./public-portal');
+safeMount('./staff-dashboards');
 
 app.use((err, req, res, next) => {
     console.error('[Express Error]', err);

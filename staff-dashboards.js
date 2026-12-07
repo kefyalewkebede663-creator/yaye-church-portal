@@ -650,7 +650,6 @@ module.exports = function mountStaffDashboards(app, ctx) {
         const pledges = await q('SELECT * FROM member_pledges ORDER BY id DESC LIMIT 40');
         const expReqs = await q('SELECT * FROM expense_requests ORDER BY id DESC LIMIT 20');
         const charity = await q('SELECT * FROM charity_aid ORDER BY id DESC LIMIT 20');
-        const volunteers = await q('SELECT * FROM volunteer_signups ORDER BY id DESC LIMIT 15');
         const deaconOffers = await q('SELECT * FROM deacon_offerings ORDER BY id DESC LIMIT 15');
         const inc = Number((await qOne("SELECT COALESCE(SUM(amount),0) AS s FROM finance_records WHERE tx_type='Income'"))?.s || 0);
         const exp = Number((await qOne("SELECT COALESCE(SUM(amount),0) AS s FROM finance_records WHERE tx_type='Expense'"))?.s || 0);
@@ -940,6 +939,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
         const sessions = await q('SELECT * FROM checkin_sessions ORDER BY id DESC LIMIT 6');
         const checkLogs = await q('SELECT * FROM checkin_logs ORDER BY id DESC LIMIT 20');
         const charity = await q('SELECT * FROM charity_aid ORDER BY id DESC LIMIT 20');
+        const volunteers = await q('SELECT * FROM volunteer_signups ORDER BY id DESC LIMIT 15');
         const host = `${req.protocol}://${req.get('host')}`;
         const attAsc = [...attendance].reverse();
 
