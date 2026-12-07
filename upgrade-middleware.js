@@ -27,7 +27,7 @@ function detectPortalKey(urlPath) {
   const p = String(urlPath || '/').toLowerCase();
   if (p === '/' || p === '') return 'home';
   if (p.startsWith('/chairperson')) return 'chairperson';
-  if (p.startsWith('/secretary')) return 'secretary';
+  if (p.startsWith('/secretary') || p.startsWith('/official-id')) return 'secretary';
   if (p.startsWith('/treasurer') || p.startsWith('/finance')) return 'treasurer';
   if (p.startsWith('/auditor')) return 'auditor';
   if (p.startsWith('/deacon') || p.startsWith('/qr-checkin')) return 'deacon';
@@ -119,7 +119,7 @@ function renderPublicHeroBanner(options = {}) {
         <button type="button" class="yaye-glass-btn" onclick="toggleYayeTheme()">🎨 ${L(lang, 'ገጽታ ቀይር', 'Theme', 'Gara Soorri')}</button>
         <a href="/prayer-wall?lang=${lang}" class="yaye-glass-btn">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
         <a href="/certificate?lang=${lang}" class="yaye-glass-btn">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
-        <a href="/member-card/YAYE-2026-001?lang=${lang}" class="yaye-glass-btn">🪪 ${L(lang, 'ዲጂታል ID', 'Digital ID', 'Dijitaale ID')}</a>
+        <a href="/secretary/id-cards?lang=${lang}" class="yaye-glass-btn">🪪 ${L(lang, 'የጸሐፊ ID ስቱዲዮ', 'Secretary ID Studio', 'ID Istudiyo')}</a>
         <button id="yaye-pwa-install-btn" type="button" class="yaye-glass-btn yaye-gold-btn" style="display:none;">📲 ${L(lang, 'አፕ ጫን', 'Install App', 'Appi Qiniissi')}</button>
       </div>
 
@@ -242,43 +242,6 @@ function attachUpgradeRoutes(app, ctx = {}) {
       const row = await qOne('UPDATE elders_requests SET prayed_count = COALESCE(prayed_count, 1) + 1 WHERE id = $1 RETURNING prayed_count', [id]);
       res.json({ prayed_count: row ? row.prayed_count : 1 });
     } catch (_) { res.json({ prayed_count: 1 }); }
-  });
-
-  // Digital Member ID Card (Membership Botanical Theme)
-  app.get('/member-card/:code', async (req, res) => {
-    const lang = getActiveLang(req);
-    const code = String(req.params.code || '').trim();
-    let member = null;
-    if (qOne && code) { try { member = await qOne('SELECT * FROM members WHERE member_code = $1', [code]); } catch (_) {} }
-    const m = member || { member_code: code || 'YAYE-2026-001', full_name: L(lang, 'የቤተክርስቲያን አባል', 'Church Member', 'Beetete Kiristaane Miila'), ministry: 'Choir', cell_group: 'Ketena 1', photo_file: '' };
-    const verifyUrl = `${req.protocol}://${req.get('host')}/verify-member/${encodeURIComponent(m.member_code)}`;
-
-    res.send(`<!DOCTYPE html>
-<html lang="${lang}">
-<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ID — ${m.member_code}</title></head>
-<body style="padding:20px;text-align:center;">
-  <div style="max-width:680px;margin:0 auto;">${renderLangSwitcherBar(req, lang)}</div>
-  <div class="yaye-id-card">
-    <div style="background:linear-gradient(135deg,#14532d,#0d9488);color:#fff;padding:14px;border-bottom:3px solid #d4af37;">
-      <img src="/logo.png" alt="Logo" style="width:48px;height:48px;border-radius:50%;border:2px solid #d4af37;background:#fff;object-fit:cover;" onerror="this.style.display='none'" />
-      <div style="font-weight:800;font-size:0.95rem;margin-top:4px;">${L(lang, 'የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን', 'Ethiopia Misgana Evangelical Church', 'Itiyophiyu Galatu Wongelawite Beetete Kiristaane')}</div>
-      <div style="font-size:0.78rem;color:#fef08a;">${L(lang, 'ያዬ አጥቢያ — የአባልነት መታወቂያ ካርድ', 'Yaye Local Church — Member ID Card', 'Yaye Axxibiya — Miilimmate Tawaqiyo Kaarde')}</div>
-    </div>
-    <div style="padding:18px;">
-      ${m.photo_file ? `<img src="/files/${encodeURIComponent(m.photo_file)}" style="width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid #15803d;" />` : ''}
-      <h3 style="margin:10px 0 4px;color:#0b192c;">${String(m.full_name).replace(/</g, '&lt;')}</h3>
-      <span class="yaye-pill yaye-pill-green">ID: ${String(m.member_code).replace(/</g, '&lt;')}</span>
-      <p style="margin:10px 0 4px;font-size:0.88rem;"><strong>${L(lang, 'አገልግሎት', 'Ministry', 'Soqqansho')}:</strong> ${String(m.ministry || '-').replace(/</g, '&lt;')}</p>
-      <p style="margin:0 0 12px;font-size:0.88rem;"><strong>${L(lang, 'ህብረት', 'Cell Group', 'Qaxana')}:</strong> ${String(m.cell_group || '-').replace(/</g, '&lt;')}</p>
-      <img src="/qr.png?d=${encodeURIComponent(verifyUrl)}" alt="QR" style="width:110px;height:110px;border:1px solid #cbd5e1;padding:4px;border-radius:8px;background:#fff;" />
-      <div style="font-size:0.72rem;color:#475569;margin-top:4px;">${L(lang, 'ትክክለኛነቱን ለማረጋገጥ QR ኮዱን ስካን ያድርጉ', 'Scan QR code to verify membership', 'Buuxate QR koode iskaani assi')}</div>
-    </div>
-  </div>
-  <div class="no-print" style="margin-top:16px;">
-    <button onclick="window.print()" class="btn-success" style="border-radius:999px;">🖨️ ${L(lang, 'አትም (Print / PDF)', 'Print / Save PDF', 'Attami (Print / PDF)')}</button>
-    <div style="margin-top:12px;"><a href="/?lang=${lang}" style="color:#fef08a;font-weight:700;">&larr; ${L(lang, 'ወደ መነሻ', 'Home', 'Umi Qoola')}</a></div>
-  </div>
-</body></html>`);
   });
 
   // Certificate Generator (Royal Gold Theme)

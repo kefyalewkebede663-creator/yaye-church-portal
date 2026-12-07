@@ -412,6 +412,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
         const body = `
           ${dashNav(req, 'secretary', lang, req.session.user)}
           <div class="adm-subnav">
+            <a href="/secretary/id-cards?lang=${lang}" style="background:linear-gradient(135deg,#b45309,#f59e0b) !important;color:#0b192c !important;">👑 ${L(lang, 'ID ስቱዲዮ (7 መሪ • ዲያቆን • አባል)', 'ID Card Studio', 'ID Istudiyo')}</a>
             <a href="#sec-members">🪪 ${L(lang, 'አባላት', 'Members', 'Miilla')}</a>
             <a href="#sec-families">👨‍👩‍👧‍👦 ${L(lang, 'ቤተሰቦች', 'Families', 'Maate')}</a>
             <a href="#sec-kids">🧒 ${L(lang, 'ሰንበት ት/ቤት', 'Sunday School', 'Sambatu Roso')}</a>
@@ -428,6 +429,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
               <h2 style="margin:0;">📝 ${L(lang, 'የጸሐፊ ዳሽቦርድ — የአባላት መዝገብ', 'Secretary Dashboard — Members', 'Borreessaanchu — Miilla')} (${members.length})</h2>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <a href="/export/members.csv" class="adm-btn-sm adm-btn-green">📥 Excel</a>
+                <a href="/secretary/id-cards?lang=${lang}" class="adm-btn-sm adm-btn-blue" style="background:linear-gradient(135deg,#b45309,#f59e0b);color:#0b192c;">🪪 ${L(lang, 'ID ካርድ ስቱዲዮ (7 መሪዎች • ዲያቆን • አባል)', 'ID Card Studio (7 Leaders • Deacons • Members)', 'ID Istudiyo (7 Massaagaano • Diyaaqoona • Miilla)')}</a>
                 <a href="/certificate?lang=${lang}" class="adm-btn-sm adm-btn-amber">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
                 <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('secPh').value);alert('Copied!');" class="adm-btn-sm adm-btn-purple">📋 ${L(lang, 'ስልክ ኮፒ', 'Copy Phones', 'Bilbila Koppi')}</button>
               </div>

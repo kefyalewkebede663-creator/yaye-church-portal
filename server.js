@@ -253,6 +253,7 @@ const requireRole = (...roles) => (req, res, next) => {
 
 const ctx = { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity, lazyPruneSessions, requireRole };
 
+require('./id-card-system')(app, ctx);
 attachUpgradeRoutes(app, ctx);
 require('./church-22-features')(app, ctx);
 require('./public-portal')(app, ctx);

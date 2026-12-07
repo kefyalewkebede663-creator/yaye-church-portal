@@ -466,7 +466,7 @@ module.exports = function mountPublicPortal(app, ctx) {
         const ok = code ? `
           <div style="background:#dcfce7;color:#166534;padding:14px;border-radius:10px;margin-bottom:14px;">
             ✅ <strong>${L(lang, 'ምዝገባዎ ተጠናቋል!', 'Registration Complete!', 'Borreessakkihu Jeefamino!')}</strong> ID: <strong>${esc(code)}</strong><br/>
-            <a href="/member-card/${encodeURIComponent(code)}?lang=${lang}" class="btn-primary" style="display:inline-block;margin-top:8px;text-decoration:none;">🪪 ${L(lang, 'ዲጂታል መታወቂያዎን ይመልከቱ', 'View Digital ID Card', 'Dijitaale ID Lai')}</a>
+            <div style="margin-top:6px;font-size:0.88rem;color:#14532d;">🪪 ${L(lang, 'ኦፊሴላዊ የአባልነት መታወቂያ ካርድዎን ከቤተክርስቲያኑ <strong>ጸሐፊ (Secretary)</strong> ይቀበሉ።', 'Please collect your official PVC Digital ID Card from the <strong>Church Secretary</strong>.', 'Ofisiyale miilimmate ID kaardekki Beetete Kiristaane <strong>Borreessaanchu</strong> wiinni adhi.')}</div>
           </div>` : (req.query.saved ? `<div style="background:#dcfce7;color:#166534;padding:12px;border-radius:10px;margin-bottom:14px;font-weight:700;">✅ ${L(lang, 'በተሳካ ሁኔታ ተመዝግቧል!', 'Saved successfully!', 'Garunni borreessamino!')}</div>` : '');
 
         const body = `
@@ -702,24 +702,4 @@ module.exports = function mountPublicPortal(app, ctx) {
         res.send(renderLayout(req, { title: L(lang, 'የህዝብ ማስታወቂያ ማዕከል', 'Public Hub', 'Egensiisunna Ma\'ikela'), body }));
     });
 
-    app.get('/verify-member/:code', async (req, res) => {
-        const lang = getActiveLang(req);
-        const code = String(req.params.code || '').trim();
-        let member = null;
-        try { await ready; member = await qOne('SELECT * FROM members WHERE member_code = $1', [code]); } catch (_) {}
-        const body = `
-          ${renderLangSwitcherBar(req, lang)}
-          ${member
-            ? `<div class="card" style="max-width:460px;margin:24px auto;padding:24px;text-align:center;">
-                 <div style="font-size:48px;">✅</div><h2 style="color:#15803d;">${L(lang, 'የተረጋገጠ ንቁ አባል', 'Verified Active Member', 'Buuxamino Miila')}</h2>
-                 <p><strong>${L(lang,'ስም','Name','Su\'ma')}:</strong> ${esc(member.full_name)}</p><p><strong>ID:</strong> ${esc(member.member_code)}</p>
-                 <p><strong>${L(lang,'ዘርፍ','Ministry','Soqqansho')}:</strong> ${esc(member.ministry || '-')}</p>
-                 <a href="/member-card/${encodeURIComponent(member.member_code)}?lang=${lang}">🪪 ${L(lang,'መታወቂያ ካርድ','Open ID Card','ID Kaarde')}</a>
-               </div>`
-            : `<div class="card" style="max-width:460px;margin:24px auto;padding:24px;text-align:center;">
-                 <div style="font-size:48px;">❌</div><h2 style="color:#dc2626;">${L(lang, 'አባል አልተገኘም', 'Member Not Found', 'Miilu Diafamino')}</h2>
-                 <p>ID <strong>${esc(code)}</strong></p><a href="/?lang=${lang}">&larr; ${L(lang,'ዋና ገጽ','Home','Umi Qoola')}</a>
-               </div>`}`;
-        res.send(renderLayout(req, { title: 'Verify Member', body }));
-    });
 };
