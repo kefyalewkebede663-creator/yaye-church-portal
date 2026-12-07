@@ -1,7 +1,6 @@
 /**
- * server.js — Yaye Local Church Portal (Complete Production Server)
- * Includes: 10 Core Dashboards + 20 Public Upgrade Features + 15 Admin Features + 22 New Ministry Features
- * Zero-Crash Express Server for Render + NeonDB (PostgreSQL)
+ * server.js — Yaye Local Church Portal (Complete 10-Dashboard Production Server)
+ * All 20 UI/PWA Features + 15 Admin Features + 22 Ministry Features integrated cleanly inside the 10 Dashboards.
  */
 try { require('dotenv').config(); } catch (_) {}
 
@@ -101,7 +100,7 @@ const saveFileToDb = async (file) => {
 };
 
 async function initDb() {
-    // Core tables
+    // 1. Core Portal Tables
     await q(`CREATE TABLE IF NOT EXISTS stored_files (name TEXT PRIMARY KEY, mime TEXT, data BYTEA, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS staff_users (id SERIAL PRIMARY KEY, role TEXT UNIQUE NOT NULL, username TEXT NOT NULL, full_name TEXT NOT NULL, password_hash TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS activity_logs (id SERIAL PRIMARY KEY, actor_role TEXT, actor_name TEXT, action TEXT, details TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
@@ -114,14 +113,37 @@ async function initDb() {
     await q(`CREATE TABLE IF NOT EXISTS announcements (id SERIAL PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, category TEXT DEFAULT 'General', event_date TEXT, attachment_file TEXT, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS bank_accounts (id SERIAL PRIMARY KEY, bank_name TEXT NOT NULL, account_name TEXT NOT NULL, account_number TEXT NOT NULL, is_active BOOLEAN DEFAULT TRUE);`);
 
-    // 15 Admin Feature tables
+    // 2. 15 Admin Feature Tables
     await q(`CREATE TABLE IF NOT EXISTS church_assets (id SERIAL PRIMARY KEY, asset_code TEXT, item_name TEXT NOT NULL, category TEXT DEFAULT 'General', quantity INT DEFAULT 1, condition TEXT DEFAULT 'Good', assigned_to TEXT, notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS meeting_minutes (id SERIAL PRIMARY KEY, meeting_date DATE DEFAULT CURRENT_DATE, committee TEXT DEFAULT 'Church Board', title TEXT NOT NULL, decisions TEXT NOT NULL, action_owner TEXT, status TEXT DEFAULT 'Pending', created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS monthly_budgets (id SERIAL PRIMARY KEY, budget_month TEXT NOT NULL, category TEXT NOT NULL, planned_amount NUMERIC(12,2) NOT NULL DEFAULT 0, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW(), UNIQUE(budget_month, category));`);
     await q(`CREATE TABLE IF NOT EXISTS service_attendance (id SERIAL PRIMARY KEY, service_date DATE DEFAULT CURRENT_DATE, service_type TEXT NOT NULL, adults INT DEFAULT 0, youth INT DEFAULT 0, children INT DEFAULT 0, new_guests INT DEFAULT 0, total_count INT DEFAULT 0, recorded_by TEXT, notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
     await q(`CREATE TABLE IF NOT EXISTS duty_rosters (id SERIAL PRIMARY KEY, service_date TEXT NOT NULL, service_type TEXT DEFAULT 'Sunday Main Service', worship_leader TEXT, preacher TEXT, choir_group TEXT, sound_tech TEXT, ushers TEXT, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
 
-    // Safe column migrations
+    // 3. 22 Integrated Ministry Feature Tables
+    await q(`CREATE TABLE IF NOT EXISTS sermons (id SERIAL PRIMARY KEY, title TEXT NOT NULL, preacher TEXT, service_date TEXT, category TEXT DEFAULT 'Sunday Sermon', media_url TEXT, notes TEXT, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS hymns (id SERIAL PRIMARY KEY, hymn_no TEXT, title TEXT NOT NULL, language TEXT DEFAULT 'አማርኛ', choir_group TEXT, lyrics TEXT NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS testimonies (id SERIAL PRIMARY KEY, author_name TEXT NOT NULL, title TEXT NOT NULL, story TEXT NOT NULL, is_approved BOOLEAN DEFAULT FALSE, praise_count INT DEFAULT 1, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS fasting_guides (id SERIAL PRIMARY KEY, day_name TEXT UNIQUE NOT NULL, day_order INT DEFAULT 1, theme TEXT NOT NULL, verse TEXT, prayer_points TEXT);`);
+    await q(`CREATE TABLE IF NOT EXISTS families (id SERIAL PRIMARY KEY, family_code TEXT UNIQUE NOT NULL, head_name TEXT NOT NULL, spouse_name TEXT, children_names TEXT, members_count INT DEFAULT 1, phone TEXT, ketena TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS cell_groups (id SERIAL PRIMARY KEY, group_name TEXT NOT NULL, leader_name TEXT, leader_phone TEXT, meeting_day TEXT, location TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS cell_reports (id SERIAL PRIMARY KEY, group_id INT, group_name TEXT, report_date DATE DEFAULT CURRENT_DATE, attendance INT DEFAULT 0, offering NUMERIC(10,2) DEFAULT 0, summary TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS sunday_school (id SERIAL PRIMARY KEY, child_name TEXT NOT NULL, age INT, age_group TEXT, parent_name TEXT, parent_phone TEXT, teacher_name TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS baptism_classes (id SERIAL PRIMARY KEY, student_name TEXT NOT NULL, phone TEXT, teacher_name TEXT, lessons_done INT DEFAULT 1, status TEXT DEFAULT 'In Class', notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS volunteer_signups (id SERIAL PRIMARY KEY, full_name TEXT NOT NULL, phone TEXT, ministry TEXT NOT NULL, availability TEXT, status TEXT DEFAULT 'Pending', created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS church_calendar (id SERIAL PRIMARY KEY, event_date TEXT NOT NULL, ethiopian_date TEXT, title TEXT NOT NULL, category TEXT DEFAULT 'Church Event', details TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS gallery_photos (id SERIAL PRIMARY KEY, album TEXT DEFAULT 'General', caption TEXT NOT NULL, photo_file TEXT NOT NULL, uploaded_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS fundraising_campaigns (id SERIAL PRIMARY KEY, title TEXT NOT NULL, description TEXT, target_amount NUMERIC(12,2) NOT NULL DEFAULT 100000, raised_amount NUMERIC(12,2) NOT NULL DEFAULT 0, status TEXT DEFAULT 'Active', created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS member_pledges (id SERIAL PRIMARY KEY, member_name TEXT NOT NULL, phone TEXT, campaign TEXT NOT NULL, pledged_amount NUMERIC(12,2) NOT NULL DEFAULT 0, paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS charity_aid (id SERIAL PRIMARY KEY, recipient_name TEXT NOT NULL, category TEXT, amount NUMERIC(12,2) DEFAULT 0, items_given TEXT, approved_by TEXT, aid_date DATE DEFAULT CURRENT_DATE, notes TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS expense_requests (id SERIAL PRIMARY KEY, requester_name TEXT NOT NULL, department TEXT NOT NULL, purpose TEXT NOT NULL, amount NUMERIC(12,2) NOT NULL DEFAULT 0, status TEXT DEFAULT 'Pending', reviewed_by TEXT, review_note TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS transfer_letters (id SERIAL PRIMARY KEY, letter_code TEXT UNIQUE NOT NULL, member_name TEXT NOT NULL, member_code TEXT, destination_church TEXT NOT NULL, letter_type TEXT DEFAULT 'Transfer Letter', status TEXT DEFAULT 'Pending', issued_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS checkin_sessions (id SERIAL PRIMARY KEY, session_code TEXT UNIQUE NOT NULL, title TEXT NOT NULL, group_name TEXT, session_date DATE DEFAULT CURRENT_DATE, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS checkin_logs (id SERIAL PRIMARY KEY, session_code TEXT NOT NULL, attendee_name TEXT NOT NULL, phone TEXT, role_tag TEXT, checked_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS church_polls (id SERIAL PRIMARY KEY, question TEXT NOT NULL, opt1 TEXT NOT NULL, opt2 TEXT NOT NULL, opt3 TEXT, votes1 INT DEFAULT 0, votes2 INT DEFAULT 0, votes3 INT DEFAULT 0, is_open BOOLEAN DEFAULT TRUE, created_at TIMESTAMPTZ DEFAULT NOW());`);
+    await q(`CREATE TABLE IF NOT EXISTS emergency_alerts (id SERIAL PRIMARY KEY, level TEXT DEFAULT 'urgent', title TEXT NOT NULL, message TEXT NOT NULL, is_active BOOLEAN DEFAULT TRUE, created_by TEXT, created_at TIMESTAMPTZ DEFAULT NOW());`);
+
+    // Safe column migrations for existing databases
     const migrations = [
         "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS flagged_by_auditor BOOLEAN DEFAULT FALSE",
         "ALTER TABLE finance_records ADD COLUMN IF NOT EXISTS auditor_note TEXT",
@@ -141,6 +163,30 @@ async function initDb() {
         try { await q(sql); } catch (_) {}
     }
 
+    // Seed 7-day fasting guide if empty
+    const fgCount = await qOne('SELECT COUNT(*)::int AS c FROM fasting_guides');
+    if (!fgCount || fgCount.c === 0) {
+        const days = [
+            [1, 'ሰኞ (Monday)', 'ምስጋናና የንስሐ ጸሎት', 'መዝሙር 51:10', 'ለግል ሕይወት መታደስና ለቤተክርስቲያን ቅድስና'],
+            [2, 'ማክሰኞ (Tuesday)', 'ለቤተሰብና ለትዳር ሰላም', 'ኢያሱ 24:15', 'ለአጥቢያው ቤተሰቦች፣ ወላጆችና ልጆች ጥበቃ'],
+            [3, 'ረቡዕ (Wednesday)', 'ለአገልጋዮችና ለአመራር', '1ኛ ጢሞቴዎስ 2:1-2', 'ለሽማግሌዎች፣ ዲያቆናት፣ መዘምራንና አስተማሪዎች'],
+            [4, 'ሐሙስ (Thursday)', 'ለወንጌል ስርጭትና ሚሲዮን', 'ማቴዎስ 28:19', 'በያዬና በአካባቢው ለጠፉ ነፍሳት መዳን'],
+            [5, 'ዓርብ (Friday)', 'ለታመሙና ለተቸገሩ', 'ያዕቆብ 5:15', 'ለፈውስ፣ ለመጽናናትና ለእግዚአብሔር ምሕረት'],
+            [6, 'ቅዳሜ (Saturday)', 'ለወጣቶችና ለትውልድ', 'መዝሙር 119:9', 'ለወጣቶች ራዕይ፣ ትምህርትና መንፈሳዊ ዕድገት'],
+            [7, 'እሁድ (Sunday)', 'ለአምልኮና ለቃሉ ኃይል', 'መዝሙር 122:1', 'የእግዚአብሔር ህልውና በጉባኤው እንዲገለጥ']
+        ];
+        for (const [ord, dname, theme, verse, pts] of days) {
+            await q('INSERT INTO fasting_guides (day_order, day_name, theme, verse, prayer_points) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (day_name) DO NOTHING', [ord, dname, theme, verse, pts]);
+        }
+    }
+
+    // Seed sample hymn if empty
+    const hCount = await qOne('SELECT COUNT(*)::int AS c FROM hymns');
+    if (!hCount || hCount.c === 0) {
+        await q("INSERT INTO hymns (hymn_no, title, language, choir_group, lyrics) VALUES ('001', 'እግዚአብሔር ታማኝ ነው', 'አማርኛ', 'ዋና መዘምራን', 'እግዚአብሔር ታማኝ ነው በሁሉ ዘመን\nምሕረቱም አያልቅም ለዘላለም\nስሙን እንባርካለን በያዬ አጥቢያ\nክብርና ምስጋና ይሁን ለጌታ!')");
+    }
+
+    // Seed default staff accounts
     const defaults = [
         ['chairperson', 'chairperson', 'Yaye Church Chairperson', 'YayeChair2026!'],
         ['secretary', 'secretary', 'Yaye Church Secretary', 'YayeSec2026!'],
@@ -182,9 +228,9 @@ const requireRole = (...roles) => (req, res, next) => {
 
 const ctx = { pool, q, qOne, ready, upload, uploadDir, saveFileToDb, logActivity, lazyPruneSessions, requireRole };
 
-// Mount all modules safely
+// Mount all modules cleanly
 attachUpgradeRoutes(app, ctx);
-try { require('./church-22-features')(app, ctx); } catch (err) { console.error('[church-22-features error]', err); }
+require('./church-22-features')(app, ctx);
 require('./public-portal')(app, ctx);
 require('./staff-dashboards')(app, ctx);
 
