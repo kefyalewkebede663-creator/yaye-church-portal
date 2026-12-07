@@ -137,7 +137,7 @@ module.exports = function mountPublicPortal(app, ctx) {
     app.get('/login', (req, res) => {
         const lang = getActiveLang(req);
         const preRole = String(req.query.role || '').toLowerCase();
-        const err = req.query.err ? L(lang, 'የተሳሳተ መለያ ስም ወይም ፓስወርድ!', 'Invalid username or password!', 'Soorrishammino su\'ma woy paasworde!') : '';
+        const err = req.query.err === 'locked' ? L(lang, '🔒 ይህ መለያ በሊቀመንበሩ ለጊዜው ታግዷል።', '🔒 This account is currently suspended by the Chairperson.', '🔒 Kuni akawunte cufamino.') : (req.query.err ? L(lang, 'የተሳሳተ መለያ ስም ወይም ፓስወርድ!', 'Invalid username or password!', 'Soorrishammino su\'ma woy paasworde!') : '');
         const roleOpts = [
             ['chairperson', '👑 1. ' + L(lang, 'የቤተክርስቲያን ሊቀመንበር', 'Church Chairperson', 'Beetete Kiristaane Umo')],
             ['secretary', '📝 2. ' + L(lang, 'የቤተክርስቲያን ጸሐፊ', 'Church Secretary', 'Borreessaanchu')],
@@ -177,6 +177,10 @@ module.exports = function mountPublicPortal(app, ctx) {
             if (!user || !(await bcrypt.compare(password, user.password_hash))) {
                 if (ctx.recordLoginAttempt) await ctx.recordLoginAttempt(req, role, username, false, 'Wrong credentials');
                 return res.redirect(`/login?role=${encodeURIComponent(role)}&err=1&lang=${lang}`);
+            }
+            if (user.is_locked && user.role !== 'chairperson') {
+                if (ctx.recordLoginAttempt) await ctx.recordLoginAttempt(req, role, username, false, 'Account Locked');
+                return res.redirect(`/login?role=${encodeURIComponent(role)}&err=locked&lang=${lang}`);
             }
             req.session.user = { id: user.id, role: user.role, username: user.username, full_name: user.full_name };
             await logActivity(req, 'LOGIN', `Role ${user.role} logged in`);

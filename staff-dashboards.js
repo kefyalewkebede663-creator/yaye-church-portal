@@ -85,6 +85,9 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <a href="/library?lang=${lang}">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
             <a href="/certificate?lang=${lang}">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
             <a href="/prayer-wall?lang=${lang}">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
+            <a href="/chairperson/board-votes?lang=${lang}">🗳️ ${L(lang, 'የቦርድ ድምፅ', 'Board Vote', 'Boordete Huuro')}</a>
+            <a href="/chairperson/memos?lang=${lang}">📨 ${L(lang, 'መመሪያዎች', 'Memos', 'Biddishsha')}</a>
+            <a href="/chairperson/leaves?lang=${lang}">✈️ ${L(lang, 'ዕረፍት/ጉዞ', 'Leave', 'Fashsho')}</a>
             <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
           </div>`;
     };
@@ -232,6 +235,14 @@ module.exports = function mountStaffDashboards(app, ctx) {
         const body = `
           ${dashNav(req, 'chairperson', lang, req.session.user)}
           <div class="adm-subnav">
+            <a href="/chairperson/executive?lang=${lang}" style="background:linear-gradient(135deg,#b45309,#f59e0b) !important;color:#0b192c !important;font-weight:900 !important;">👑 ${L(lang, '25 Executive ማዕከል', '25 Executive Suite', '25 Executive')}</a>
+            <a href="/chairperson/quarterly-presentation?lang=${lang}">📽️ ${L(lang, 'የጉባኤ ማቅረቢያ', 'Assembly Deck', 'Gubae Leellishsha')}</a>
+            <a href="/chairperson/finance-controls?lang=${lang}">🔐 ${L(lang, 'የወጪ ገደብ & ወር መዝጊያ', 'Finance Locks', 'Woxu Cufa')}</a>
+            <a href="/chairperson/cashflow?lang=${lang}">📈 ${L(lang, 'የገንዘብ ትንበያ', 'Cash Forecast', 'Woxu Tilibo')}</a>
+            <a href="/chairperson/projects?lang=${lang}">🏗️ ${L(lang, 'ዋና ፕሮጀክቶች', 'Capital Projects', 'Proojekte')}</a>
+            <a href="/chairperson/trash?lang=${lang}">🗑️ ${L(lang, 'የተሰረዙ መመለሻ', 'Trash Bin', 'Baino Qolla')}</a>
+            <a href="/chairperson/system-health?lang=${lang}">🖥️ ${L(lang, 'ሲስተም ጤንነት', 'System Health', 'Fayyimma')}</a>
+            <a href="/chairperson/notebook?lang=${lang}">📓 ${L(lang, 'ሚስጥራዊ ደብተር', 'Private Notes', 'Umi Borro')}</a>
             <a href="#ch-alert">🚨 ${L(lang, 'አስቸኳይ ባነር', 'Emergency Alert', 'Rakkino Egensiisa')}</a>
             <a href="#ch-expenses">💳 ${L(lang, 'የወጪ ማጽደቂያ', 'Expense Approvals', 'Fulo Kaajjisha')}</a>
             <a href="#ch-analytics">📊 ${L(lang, 'ስታቲስቲክስ & ግራፍ', 'Analytics & Charts', 'Istaatistikse')}</a>
@@ -607,6 +618,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
     });
     app.post('/secretary/delete-member/:id', requireRole('secretary', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
+        if (ctx.moveToTrash) await ctx.moveToTrash(req, 'members', req.params.id);
         await q('DELETE FROM members WHERE id=$1', [req.params.id]);
         await logActivity(req, 'DELETE_MEMBER', `Deleted member #${req.params.id}`);
         res.redirect(`/secretary?saved=1&lang=${lang}`);
@@ -619,6 +631,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
     });
     app.post('/secretary/delete-announcement/:id', requireRole('secretary', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
+        if (ctx.moveToTrash) await ctx.moveToTrash(req, 'announcements', req.params.id);
         await q('DELETE FROM announcements WHERE id=$1', [req.params.id]);
         res.redirect(`/secretary?saved=1&lang=${lang}`);
     });
@@ -806,6 +819,19 @@ module.exports = function mountStaffDashboards(app, ctx) {
         const eth = getEthiopianNow();
         const txType = req.body.tx_type === 'Expense' ? 'Expense' : 'Income';
         const amount = parseFloat(req.body.amount) || 0;
+        const curYm = new Date().toISOString().slice(0, 7);
+        const isChair = req.session.user.role === 'chairperson';
+        if (!isChair && ctx.isFinanceMonthLocked && ctx.isFinanceMonthLocked(curYm)) {
+            return res.redirect(`/treasurer?lang=${lang}`);
+        }
+        const thr = ctx.getExpenseThreshold ? ctx.getExpenseThreshold() : 0;
+        if (txType === 'Expense' && !isChair && thr > 0 && amount > thr) {
+            await q('INSERT INTO expense_requests (requester_name, department, purpose, amount) VALUES ($1,$2,$3,$4)', [
+                req.session.user.full_name, xss(req.body.category || 'Treasury Expense'), `Dual-Sign Required (> ${thr} ETB): ${xss(req.body.payer_or_payee || '')} ${xss(req.body.reference_no || '')}`, amount
+            ]);
+            await logActivity(req, 'DUAL_SIGN_QUEUED', `Expense ${amount} ETB queued for Chairperson approval`);
+            return res.redirect(`/treasurer?saved=1&lang=${lang}#tr-expreq`);
+        }
         await q(
             'INSERT INTO finance_records (tx_type, category, amount, payer_or_payee, reference_no, recorded_by, eth_date, eth_time, recorded_at_eat) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
             [txType, xss(req.body.category || ''), amount, xss(req.body.payer_or_payee || ''), xss(req.body.reference_no || ''), req.session.user.full_name, eth.ethDateShort, eth.timeAm, eth.fullStampAm]
@@ -816,8 +842,10 @@ module.exports = function mountStaffDashboards(app, ctx) {
 
     app.post('/treasurer/edit-record/:id', requireRole('treasurer', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
-        const rec = await qOne('SELECT verified_by_auditor FROM finance_records WHERE id=$1', [req.params.id]);
-        if (rec && (!rec.verified_by_auditor || req.session.user.role === 'chairperson')) {
+        const rec = await qOne('SELECT verified_by_auditor, tx_date FROM finance_records WHERE id=$1', [req.params.id]);
+        const isChair = req.session.user.role === 'chairperson';
+        const locked = rec && !isChair && ctx.isFinanceMonthLocked && ctx.isFinanceMonthLocked(String(rec.tx_date || '').slice(0, 7));
+        if (rec && !locked && (!rec.verified_by_auditor || isChair)) {
             await q('UPDATE finance_records SET category=$1, amount=$2, payer_or_payee=$3 WHERE id=$4', [
                 xss(req.body.category || ''), parseFloat(req.body.amount) || 0, xss(req.body.payer_or_payee || ''), req.params.id
             ]);
@@ -827,8 +855,11 @@ module.exports = function mountStaffDashboards(app, ctx) {
     });
     app.post('/treasurer/delete-record/:id', requireRole('treasurer', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
-        const rec = await qOne('SELECT verified_by_auditor FROM finance_records WHERE id=$1', [req.params.id]);
-        if (rec && (!rec.verified_by_auditor || req.session.user.role === 'chairperson')) {
+        const rec = await qOne('SELECT verified_by_auditor, tx_date, category, amount FROM finance_records WHERE id=$1', [req.params.id]);
+        const isChair = req.session.user.role === 'chairperson';
+        const locked = rec && !isChair && ctx.isFinanceMonthLocked && ctx.isFinanceMonthLocked(String(rec.tx_date || '').slice(0, 7));
+        if (rec && !locked && (!rec.verified_by_auditor || isChair)) {
+            if (ctx.moveToTrash) await ctx.moveToTrash(req, 'finance_records', req.params.id, `${rec.category} (${rec.amount} ETB)`);
             await q('DELETE FROM finance_records WHERE id=$1', [req.params.id]);
             await logActivity(req, 'DELETE_FINANCE', `Deleted finance #${req.params.id}`);
         }
@@ -1107,6 +1138,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
     });
     app.post('/deacon/delete-offering/:id', requireRole('deacon', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
+        if (ctx.moveToTrash) await ctx.moveToTrash(req, 'deacon_offerings', req.params.id);
         await q('DELETE FROM deacon_offerings WHERE id=$1', [req.params.id]);
         res.redirect(`/deacon?saved=1&lang=${lang}`);
     });
@@ -1207,6 +1239,7 @@ module.exports = function mountStaffDashboards(app, ctx) {
     });
     app.post('/elders/delete/:id', requireRole('elders', 'chairperson'), async (req, res) => {
         const lang = getActiveLang(req);
+        if (ctx.moveToTrash) await ctx.moveToTrash(req, 'elders_requests', req.params.id);
         await q('DELETE FROM elders_requests WHERE id=$1', [req.params.id]);
         res.redirect(`/elders?saved=1&lang=${lang}`);
     });

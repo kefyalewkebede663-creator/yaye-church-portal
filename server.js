@@ -292,6 +292,7 @@ const safeMount = (modPath, fnOverride) => {
 
 safeMount('./id-card-system');
 safeMount('./upgrade-middleware', attachUpgradeRoutes);
+safeMount('./chairperson-25-suite');
 safeMount('./enterprise-20-features');
 safeMount('./church-22-features');
 safeMount('./public-portal');
