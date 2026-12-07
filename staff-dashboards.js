@@ -42,6 +42,32 @@ module.exports = function mountStaffDashboards(app, ctx) {
         .adm-btn-amber { background:#d97706; }
         .adm-btn-purple { background:#7c3aed; }
         .adm-input { width:100%; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; font-size:0.86rem; margin-bottom:6px; box-sizing:border-box; }
+
+        /* BIG Feature Link Cards (Shared Tools & 25 Executive Suite — Zero Cut-off, Large Touch Size) */
+        .yaye-tools-panel { background:rgba(11,25,44,0.88); border:1.5px solid rgba(212,175,55,0.52); border-radius:20px; padding:14px; margin-bottom:16px; box-shadow:0 12px 28px rgba(0,0,0,0.26); }
+        .yaye-tools-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 12px; color:#fef08a; font-size:0.96rem; font-weight:800; }
+        .yaye-big-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(152px, 1fr)); gap:10px; }
+        .yaye-big-tile { display:flex; align-items:center; gap:9px; padding:13px 14px; min-height:52px; border-radius:15px; text-decoration:none !important; font-size:0.88rem; font-weight:800; line-height:1.25; color:#ffffff !important; background:linear-gradient(135deg, rgba(30,58,138,0.92), rgba(37,99,235,0.86)); border:1px solid rgba(255,255,255,0.28); box-shadow:0 6px 14px rgba(0,0,0,0.2); transition:transform 0.18s ease, box-shadow 0.18s ease; box-sizing:border-box; }
+        .yaye-big-tile:hover { transform:translateY(-3px); box-shadow:0 10px 22px rgba(0,0,0,0.3); }
+        .yaye-big-tile .t-ic { font-size:1.28rem; line-height:1; flex-shrink:0; }
+        .yaye-big-tile-gold { grid-column:1 / -1; justify-content:space-between; padding:16px 18px; min-height:62px; font-size:1.02rem; background:linear-gradient(135deg, #b45309 0%, #f59e0b 55%, #fde047 100%) !important; color:#0b192c !important; border:2px solid #fef08a !important; box-shadow:0 10px 24px rgba(245,158,11,0.38) !important; }
+        .yaye-big-tile-shared { background:linear-gradient(135deg, #0f766e 0%, #0284c7 100%); border-color:rgba(125,211,252,0.45); }
+        .yaye-big-tile-exec { background:linear-gradient(135deg, #1e1b4b 0%, #4338ca 100%); border-color:rgba(250,204,21,0.45); }
+        .yaye-big-tile-sec { background:linear-gradient(135deg, rgba(255,255,255,0.95), rgba(239,246,255,0.95)); color:#1e3a8a !important; border-color:rgba(37,99,235,0.32); }
+
+        /* MEDIUM Chart & Pie Containers (Strictly Controlled Height on Mobile & Desktop) */
+        .yaye-chart-card { background:rgba(248,250,252,0.85); border:1px solid rgba(148,163,184,0.28); border-radius:14px; padding:12px 10px; text-align:center; }
+        html.yaye-dark .yaye-chart-card { background:rgba(30,41,59,0.65); }
+        .yaye-chart-card h4 { margin:0 0 8px; font-size:0.88rem; font-weight:800; }
+        .yaye-chart-box { position:relative; width:100%; height:200px; max-width:320px; margin:0 auto; }
+        .yaye-chart-pie { position:relative; width:100%; height:195px; max-width:225px; margin:0 auto; }
+        @media (max-width: 520px) {
+          .yaye-big-grid { grid-template-columns:repeat(2, 1fr); gap:8px; }
+          .yaye-big-tile { padding:12px 10px; font-size:0.84rem; min-height:50px; }
+          .yaye-big-tile-gold { padding:15px 14px; font-size:0.98rem; }
+          .yaye-chart-box { height:185px; max-width:290px; }
+          .yaye-chart-pie { height:180px; max-width:205px; }
+        }
       </style>
     `;
 
@@ -73,22 +99,27 @@ module.exports = function mountStaffDashboards(app, ctx) {
             <span style="margin-left:auto;color:#fde68a;font-size:0.78rem;font-weight:700;">👤 ${esc(user ? user.full_name : '')}</span>
             <a href="/logout?lang=${lang}" class="yaye-pill yaye-pill-red" style="text-decoration:none;">🚪 ${L(lang, 'ውጣ', 'Logout', 'Fuli')}</a>
           </div>
-          <div class="no-print adm-subnav" style="background:rgba(255,255,255,0.16);padding:7px 10px;border-radius:12px;margin-bottom:12px;align-items:center;">
-            <span style="font-size:0.74rem;font-weight:800;color:#fef08a;padding:0 4px;">🤝 ${L(lang, 'የጋራ መገልገያዎች:', 'Shared Tools:', 'Xaphooma Looso:')}</span>
-            <a href="/admin/search?lang=${lang}">🔎 ${L(lang, 'ፈጣን ፍለጋ', 'Smart Search', 'Hasa')}</a>
-            <a href="/chairperson/plans?lang=${lang}">🎯 ${L(lang, 'የዓመቱ ዕቅድ', 'Annual Plans', 'Diru Mixo')}</a>
-            <a href="/staff/expense-requests?lang=${lang}">💳 ${L(lang, 'የወጪ ጥያቄ', 'Expense Requests', 'Fulo Xa\'mo')}</a>
-            <a href="/staff/minutes?lang=${lang}">📝 ${L(lang, 'ቃለ-ጉባኤ', 'Minutes', 'Qale-Gubae')}</a>
-            <a href="/staff/assets?lang=${lang}">🏛️ ${L(lang, 'ንብረት', 'Assets', 'Jajja')}</a>
-            <a href="/weekly-roster?lang=${lang}">📅 ${L(lang, 'ተረኛ', 'Roster', 'Hooro')}</a>
-            <a href="/secretary/templates?lang=${lang}">✉️ ${L(lang, 'መልዕክት ቅጾች', 'Templates', 'Sokka')}</a>
-            <a href="/library?lang=${lang}">📚 ${L(lang, 'መጻሕፍት', 'Library', 'Maxaaffa')}</a>
-            <a href="/certificate?lang=${lang}">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
-            <a href="/prayer-wall?lang=${lang}">🙏 ${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto Girgidda')}</a>
-            <a href="/chairperson/board-votes?lang=${lang}">🗳️ ${L(lang, 'የቦርድ ድምፅ', 'Board Vote', 'Boordete Huuro')}</a>
-            <a href="/chairperson/memos?lang=${lang}">📨 ${L(lang, 'መመሪያዎች', 'Memos', 'Biddishsha')}</a>
-            <a href="/chairperson/leaves?lang=${lang}">✈️ ${L(lang, 'ዕረፍት/ጉዞ', 'Leave', 'Fashsho')}</a>
-            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ', 'Live', 'Kallaatti')}</a>
+          <div class="no-print yaye-tools-panel">
+            <div class="yaye-tools-head">
+              <span>🤝 ${L(lang, 'የጋራ መገልገያዎች (Shared Leadership Tools)', 'Shared Leadership Tools', 'Xaphooma Massaagaanote Looso')}</span>
+              <span class="yaye-pill yaye-pill-gold" style="font-size:0.7rem;">14 ${L(lang, 'መሳሪያዎች', 'Tools', 'Uduunne')}</span>
+            </div>
+            <div class="yaye-big-grid">
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/admin/search?lang=${lang}"><span class="t-ic">🔎</span><span>${L(lang, 'ፈጣን ፍለጋ', 'Smart Search', 'Hasa')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/chairperson/plans?lang=${lang}"><span class="t-ic">🎯</span><span>${L(lang, 'የዓመቱ ዕቅድ', 'Annual Plans', 'Diru Mixo')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/staff/expense-requests?lang=${lang}"><span class="t-ic">💳</span><span>${L(lang, 'የወጪ ጥያቄ', 'Expense Requests', 'Fulo Xa\'mo')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/staff/minutes?lang=${lang}"><span class="t-ic">📝</span><span>${L(lang, 'ቃለ-ጉባኤ', 'Minutes', 'Qale-Gubae')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/staff/assets?lang=${lang}"><span class="t-ic">🏛️</span><span>${L(lang, 'ንብረት መዝገብ', 'Church Assets', 'Jajja')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/weekly-roster?lang=${lang}"><span class="t-ic">📅</span><span>${L(lang, 'የሳምንት ተረኛ', 'Weekly Roster', 'Hooro')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/secretary/templates?lang=${lang}"><span class="t-ic">✉️</span><span>${L(lang, 'መልዕክት ቅጾች', 'Templates', 'Sokka')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/library?lang=${lang}"><span class="t-ic">📚</span><span>${L(lang, 'መጻሕፍት ቤት', 'Library', 'Maxaaffa')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/certificate?lang=${lang}"><span class="t-ic">📜</span><span>${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/prayer-wall?lang=${lang}"><span class="t-ic">🙏</span><span>${L(lang, 'የጸሎት ግድግዳ', 'Prayer Wall', 'Huucatto')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/chairperson/board-votes?lang=${lang}"><span class="t-ic">🗳️</span><span>${L(lang, 'የቦርድ ድምፅ', 'Board Voting', 'Boordete Huuro')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/chairperson/memos?lang=${lang}"><span class="t-ic">📨</span><span>${L(lang, 'መመሪያዎች', 'Executive Memos', 'Biddishsha')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/chairperson/leaves?lang=${lang}"><span class="t-ic">✈️</span><span>${L(lang, 'ዕረፍት / ጉዞ', 'Leave & Travel', 'Fashsho')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-shared" href="/live?lang=${lang}"><span class="t-ic">🔴</span><span>${L(lang, 'ቀጥታ ስርጭት', 'Live Worship', 'Kallaatti')}</span></a>
+            </div>
           </div>`;
     };
 
@@ -234,31 +265,36 @@ module.exports = function mountStaffDashboards(app, ctx) {
 
         const body = `
           ${dashNav(req, 'chairperson', lang, req.session.user)}
-          <div class="adm-subnav">
-            <a href="/chairperson/executive?lang=${lang}" style="background:linear-gradient(135deg,#b45309,#f59e0b) !important;color:#0b192c !important;font-weight:900 !important;">👑 ${L(lang, '25 Executive ማዕከል', '25 Executive Suite', '25 Executive')}</a>
-            <a href="/chairperson/quarterly-presentation?lang=${lang}">📽️ ${L(lang, 'የጉባኤ ማቅረቢያ', 'Assembly Deck', 'Gubae Leellishsha')}</a>
-            <a href="/chairperson/finance-controls?lang=${lang}">🔐 ${L(lang, 'የወጪ ገደብ & ወር መዝጊያ', 'Finance Locks', 'Woxu Cufa')}</a>
-            <a href="/chairperson/cashflow?lang=${lang}">📈 ${L(lang, 'የገንዘብ ትንበያ', 'Cash Forecast', 'Woxu Tilibo')}</a>
-            <a href="/chairperson/projects?lang=${lang}">🏗️ ${L(lang, 'ዋና ፕሮጀክቶች', 'Capital Projects', 'Proojekte')}</a>
-            <a href="/chairperson/trash?lang=${lang}">🗑️ ${L(lang, 'የተሰረዙ መመለሻ', 'Trash Bin', 'Baino Qolla')}</a>
-            <a href="/chairperson/system-health?lang=${lang}">🖥️ ${L(lang, 'ሲስተም ጤንነት', 'System Health', 'Fayyimma')}</a>
-            <a href="/chairperson/notebook?lang=${lang}">📓 ${L(lang, 'ሚስጥራዊ ደብተር', 'Private Notes', 'Umi Borro')}</a>
-            <a href="#ch-alert">🚨 ${L(lang, 'አስቸኳይ ባነር', 'Emergency Alert', 'Rakkino Egensiisa')}</a>
-            <a href="#ch-expenses">💳 ${L(lang, 'የወጪ ማጽደቂያ', 'Expense Approvals', 'Fulo Kaajjisha')}</a>
-            <a href="#ch-analytics">📊 ${L(lang, 'ስታቲስቲክስ & ግራፍ', 'Analytics & Charts', 'Istaatistikse')}</a>
-            <a href="#ch-polls">🗳️ ${L(lang, 'ድምፅ መስጫ', 'Polls', 'Huuro')}</a>
-            <a href="#ch-minutes">📝 ${L(lang, 'ቃለ-ጉባኤ', 'Minutes', 'Qale-Gubae')}</a>
-            <a href="#ch-assets">🏛️ ${L(lang, 'ንብረት', 'Assets', 'Jajja')}</a>
-            <a href="#ch-banks">🏦 ${L(lang, 'ባንክ & ፓስወርድ', 'Banks & Passwords', 'Baanke & Paasworde')}</a>
-            <a href="/chairperson/plans?lang=${lang}">🎯 ${L(lang, 'የዓመቱ ዕቅድ (Kanban)', 'Annual Plans', 'Diru Mixo')}</a>
-            <a href="/live?lang=${lang}">🔴 ${L(lang, 'ቀጥታ ስርጭት', 'Live Stream', 'Kallaatti')}</a>
-            <a href="/treasurer/annual-report?lang=${lang}">📑 ${L(lang, 'ዓመታዊ ሂሳብ PDF', 'Annual Finance PDF', 'Diru Woxe PDF')}</a>
-            <a href="/chairperson/security?lang=${lang}">🛡️ ${L(lang, 'የመግቢያ ደህንነት', 'Login Security', 'Agarooshshe')}</a>
-            <a href="/chairperson/restore?lang=${lang}">♻️ ${L(lang, 'ባክአፕ መልስ', 'Backup Restore', 'Baakappe Qolli')}</a>
-            <a href="/chairperson/contact-settings?lang=${lang}">📍 ${L(lang, 'አድራሻ & ካርታ', 'Contact & Map', 'Darga & Kaarta')}</a>
-            <a href="/secretary/id-cards?lang=${lang}">🪪 ${L(lang, 'ID ስቱዲዮ', 'ID Studio', 'ID Istudiyo')}</a>
-            <a href="/certificate?lang=${lang}">📜 ${L(lang, 'ሰርተፊኬት', 'Certificate', 'Sartifikeete')}</a>
-            <a href="/secretary/documents?lang=${lang}">🗂️ ${L(lang, 'ሰነዶች', 'Documents', 'Sanadoote')}</a>
+          <div class="no-print yaye-tools-panel" style="background:linear-gradient(145deg, rgba(19,28,78,0.94), rgba(49,46,129,0.9));border-color:rgba(250,204,21,0.68);">
+            <div class="yaye-tools-head">
+              <span>👑 ${L(lang, 'የሊቀመንበር Executive ማዕከል (25 ባህሪያት & ፈጣን መገልገያዎች)', 'Chairperson Executive Command Center (25 Tools)', 'Umo 25 Executive Ma\'ikela')}</span>
+            </div>
+            <div class="yaye-big-grid">
+              <a class="yaye-big-tile yaye-big-tile-gold" href="/chairperson/executive?lang=${lang}">
+                <span style="display:flex;align-items:center;gap:10px;"><span class="t-ic" style="font-size:1.55rem;">👑</span><span>${L(lang, '25 Executive ማዕከል — ሁሉንም 25 መገልገያዎች ክፈት', '25 Executive Suite — Open All 25 Tools', '25 Executive Ma\'ikela — Baala Fani')}</span></span>
+                <span style="font-weight:900;">→</span>
+              </a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/quarterly-presentation?lang=${lang}"><span class="t-ic">📽️</span><span>${L(lang, 'የጉባኤ ማቅረቢያ', 'Assembly Deck', 'Gubae Leellishsha')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/finance-controls?lang=${lang}"><span class="t-ic">🔐</span><span>${L(lang, 'የወጪ ገደብ & ወር መዝጊያ', 'Finance Locks', 'Woxu Cufa')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/cashflow?lang=${lang}"><span class="t-ic">📈</span><span>${L(lang, 'የገንዘብ ትንበያ', 'Cash Forecast', 'Woxu Tilibo')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/projects?lang=${lang}"><span class="t-ic">🏗️</span><span>${L(lang, 'ዋና ፕሮጀክቶች', 'Capital Projects', 'Proojekte')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/trash?lang=${lang}"><span class="t-ic">🗑️</span><span>${L(lang, 'የተሰረዙ መመለሻ', 'Trash Bin', 'Baino Qolla')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/system-health?lang=${lang}"><span class="t-ic">🖥️</span><span>${L(lang, 'ሲስተም ጤንነት', 'System Health', 'Fayyimma')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/notebook?lang=${lang}"><span class="t-ic">📓</span><span>${L(lang, 'ሚስጥራዊ ደብተር', 'Private Notes', 'Umi Borro')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/security?lang=${lang}"><span class="t-ic">🛡️</span><span>${L(lang, 'የመግቢያ ደህንነት', 'Login Security', 'Agarooshshe')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/restore?lang=${lang}"><span class="t-ic">♻️</span><span>${L(lang, 'ባክአፕ መልስ', 'Backup Restore', 'Baakappe Qolli')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/treasurer/annual-report?lang=${lang}"><span class="t-ic">📑</span><span>${L(lang, 'ዓመታዊ ሂሳብ PDF', 'Annual Finance PDF', 'Diru Woxe PDF')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/chairperson/contact-settings?lang=${lang}"><span class="t-ic">📍</span><span>${L(lang, 'አድራሻ & ካርታ', 'Contact & Map', 'Darga & Kaarta')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/secretary/id-cards?lang=${lang}"><span class="t-ic">🪪</span><span>${L(lang, 'ID ስቱዲዮ', 'ID Studio', 'ID Istudiyo')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-exec" href="/secretary/documents?lang=${lang}"><span class="t-ic">🗂️</span><span>${L(lang, 'የሰነዶች ካዝና', 'Documents', 'Sanadoote')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-alert"><span class="t-ic">🚨</span><span>${L(lang, 'አስቸኳይ ባነር', 'Emergency Alert', 'Egensiisa')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-expenses"><span class="t-ic">💳</span><span>${L(lang, 'የወጪ ማጽደቂያ', 'Approvals', 'Kaajjisha')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-analytics"><span class="t-ic">📊</span><span>${L(lang, 'ስታቲስቲክስ & ግራፍ', 'Analytics', 'Istaatistikse')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-polls"><span class="t-ic">🗳️</span><span>${L(lang, 'ድምፅ መስጫ', 'Polls', 'Huuro')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-minutes"><span class="t-ic">📝</span><span>${L(lang, 'ቃለ-ጉባኤ', 'Minutes', 'Qale-Gubae')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-assets"><span class="t-ic">🏛️</span><span>${L(lang, 'ንብረት', 'Assets', 'Jajja')}</span></a>
+              <a class="yaye-big-tile yaye-big-tile-sec" href="#ch-banks"><span class="t-ic">🏦</span><span>${L(lang, 'ባንክ & ፓስወርድ', 'Banks & Passwords', 'Baanke')}</span></a>
+            </div>
           </div>
 
           ${flagged.length ? `<div class="adm-alert-red"><strong>🚩 ${L(lang, 'የኦዲተር ማስጠንቀቂያ', 'Auditor Red-Flag Alert', 'Odiiteru Qorqorro')} (${flagged.length}):</strong><ul style="margin:6px 0 0;padding-left:18px;">${flagged.map(f => `<li>#${f.id} (${esc(f.category)} — ${money(f.amount)} ETB): ${esc(f.auditor_note || '')}</li>`).join('')}</ul></div>` : ''}
@@ -311,17 +347,31 @@ module.exports = function mountStaffDashboards(app, ctx) {
               </div>
             </div>
             <div class="adm-grid-2">
-              <div><h4 style="margin:0 0 6px;">${L(lang,'የወራት ገቢና ወጪ','Monthly Income vs Expense','Aganu Eo nna Fulo')}</h4><canvas id="chTrend" height="165"></canvas></div>
-              <div><h4 style="margin:0 0 6px;">${L(lang,'አባላት በጾታ','Members by Gender','Miilla Koora')}</h4><canvas id="chGen" height="165"></canvas></div>
-              <div><h4 style="margin:0 0 6px;">${L(lang,'አባላት በአገልግሎት ዘርፍ','Members by Ministry','Soqqanshote Gosa')}</h4><canvas id="chMin" height="165"></canvas></div>
-              <div><h4 style="margin:0 0 6px;">${L(lang,'የገቢ ምድቦች','Income Breakdown','Eo Gosa')}</h4><canvas id="chCat" height="165"></canvas></div>
+              <div class="yaye-chart-card">
+                <h4>${L(lang,'የወራት ገቢና ወጪ','Monthly Income vs Expense','Aganu Eo nna Fulo')}</h4>
+                <div class="yaye-chart-box"><canvas id="chTrend"></canvas></div>
+              </div>
+              <div class="yaye-chart-card">
+                <h4>${L(lang,'አባላት በጾታ','Members by Gender','Miilla Koora')}</h4>
+                <div class="yaye-chart-pie"><canvas id="chGen"></canvas></div>
+              </div>
+              <div class="yaye-chart-card">
+                <h4>${L(lang,'አባላት በአገልግሎት ዘርፍ','Members by Ministry','Soqqanshote Gosa')}</h4>
+                <div class="yaye-chart-box"><canvas id="chMin"></canvas></div>
+              </div>
+              <div class="yaye-chart-card">
+                <h4>${L(lang,'የገቢ ምድቦች','Income Breakdown','Eo Gosa')}</h4>
+                <div class="yaye-chart-pie"><canvas id="chCat"></canvas></div>
+              </div>
             </div>
             <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
             <script>
-              new Chart(document.getElementById('chTrend'), { type:'bar', data:{ labels:${JSON.stringify(monthlyRows.map(r => r.ym))}, datasets:[{label:${JSON.stringify(L(lang,'ገቢ','Income','Eo'))},data:${JSON.stringify(monthlyRows.map(r => Number(r.inc)))},backgroundColor:'#15803d'},{label:${JSON.stringify(L(lang,'ወጪ','Expense','Fulo'))},data:${JSON.stringify(monthlyRows.map(r => Number(r.exp)))},backgroundColor:'#dc2626'}] } });
-              new Chart(document.getElementById('chGen'), { type:'doughnut', data:{ labels:${JSON.stringify(byGender.length ? byGender.map(r => r.lbl) : ['No Data'])}, datasets:[{data:${JSON.stringify(byGender.length ? byGender.map(r => r.c) : [1])},backgroundColor:['#1e3a8a','#db2777','#d97706']}] } });
-              new Chart(document.getElementById('chMin'), { type:'bar', data:{ labels:${JSON.stringify(byMinistry.length ? byMinistry.map(r => r.lbl) : ['No Data'])}, datasets:[{label:${JSON.stringify(L(lang,'አባላት','Members','Miilla'))},data:${JSON.stringify(byMinistry.length ? byMinistry.map(r => r.c) : [0])},backgroundColor:'#7c3aed'}] } });
-              new Chart(document.getElementById('chCat'), { type:'doughnut', data:{ labels:${JSON.stringify(catRows.length ? catRows.map(c => c.category) : ['No Data'])}, datasets:[{data:${JSON.stringify(catRows.length ? catRows.map(c => Number(c.total)) : [1])},backgroundColor:['#059669','#2563eb','#d97706','#e11d48','#7c3aed']}] } });
+              var medBarOpts = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:11, font:{ size:11 } } } }, scales:{ y:{ beginAtZero:true } } };
+              var medPieOpts = { responsive:true, maintainAspectRatio:false, cutout:'56%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:11, padding:8, font:{ size:11 } } } } };
+              new Chart(document.getElementById('chTrend'), { type:'bar', options:medBarOpts, data:{ labels:${JSON.stringify(monthlyRows.map(r => r.ym))}, datasets:[{label:${JSON.stringify(L(lang,'ገቢ','Income','Eo'))},data:${JSON.stringify(monthlyRows.map(r => Number(r.inc)))},backgroundColor:'#15803d',borderRadius:5},{label:${JSON.stringify(L(lang,'ወጪ','Expense','Fulo'))},data:${JSON.stringify(monthlyRows.map(r => Number(r.exp)))},backgroundColor:'#dc2626',borderRadius:5}] } });
+              new Chart(document.getElementById('chGen'), { type:'doughnut', options:medPieOpts, data:{ labels:${JSON.stringify(byGender.length ? byGender.map(r => r.lbl) : ['No Data'])}, datasets:[{data:${JSON.stringify(byGender.length ? byGender.map(r => r.c) : [1])},backgroundColor:['#1e3a8a','#db2777','#d97706']}] } });
+              new Chart(document.getElementById('chMin'), { type:'bar', options:medBarOpts, data:{ labels:${JSON.stringify(byMinistry.length ? byMinistry.map(r => r.lbl) : ['No Data'])}, datasets:[{label:${JSON.stringify(L(lang,'አባላት','Members','Miilla'))},data:${JSON.stringify(byMinistry.length ? byMinistry.map(r => r.c) : [0])},backgroundColor:'#7c3aed',borderRadius:5}] } });
+              new Chart(document.getElementById('chCat'), { type:'doughnut', options:medPieOpts, data:{ labels:${JSON.stringify(catRows.length ? catRows.map(c => c.category) : ['No Data'])}, datasets:[{data:${JSON.stringify(catRows.length ? catRows.map(c => Number(c.total)) : [1])},backgroundColor:['#059669','#2563eb','#d97706','#e11d48','#7c3aed']}] } });
             </script>
           </div>
 
@@ -1060,10 +1110,10 @@ module.exports = function mountStaffDashboards(app, ctx) {
 
           <div class="adm-card">
             <h3>📈 ${L(lang, 'የተሳታፊዎች ዕድገት ግራፍ', 'Attendance Growth Chart', 'Afama Lophote Giraafe')}</h3>
-            <canvas id="dcAttChart" height="105"></canvas>
+            <div class="yaye-chart-box" style="max-width:460px;height:195px;"><canvas id="dcAttChart"></canvas></div>
             <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
             <script>
-              new Chart(document.getElementById('dcAttChart'), { type:'line', data:{ labels:${JSON.stringify(attAsc.map(a => formatRecordEthDateTime(a, lang).date))}, datasets:[{label:${JSON.stringify(L(lang,'ጠቅላላ ተሳታፊ','Total Attendance','Xaphooma Afama'))},data:${JSON.stringify(attAsc.map(a => a.total_count))},borderColor:'#1e3a8a',fill:true,backgroundColor:'rgba(30,58,138,0.12)'}] } });
+              new Chart(document.getElementById('dcAttChart'), { type:'line', options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, scales:{ y:{ beginAtZero:true } } }, data:{ labels:${JSON.stringify(attAsc.map(a => formatRecordEthDateTime(a, lang).date))}, datasets:[{label:${JSON.stringify(L(lang,'ጠቅላላ ተሳታፊ','Total Attendance','Xaphooma Afama'))},data:${JSON.stringify(attAsc.map(a => a.total_count))},borderColor:'#1e3a8a',fill:true,backgroundColor:'rgba(30,58,138,0.12)',tension:0.3}] } });
             </script>
           </div>
 

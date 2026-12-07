@@ -341,10 +341,11 @@ module.exports = function mountChairperson25Suite(app, ctx) {
       ${groups.map(g => `
         <div class="adm-card">
           <h3 style="margin-top:0;">${g.head}</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;">
             ${g.items.map(([ic, lbl, href]) => `
-              <a href="${href}?lang=${lang}" style="display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:14px;background:${g.grad};color:#fff;text-decoration:none;font-weight:800;font-size:0.86rem;border:1px solid rgba(254,240,138,0.45);box-shadow:0 8px 18px rgba(0,0,0,0.18);">
-                <span style="font-size:1.35rem;">${ic}</span><span>${esc(lbl)}</span>
+              <a href="${href}?lang=${lang}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px;min-height:72px;border-radius:20px 8px 20px 8px;background:${g.grad};color:#fff;text-decoration:none;font-weight:800;font-size:0.98rem;line-height:1.35;border:1.5px solid rgba(254,240,138,0.58);box-shadow:0 12px 24px rgba(0,0,0,0.22);box-sizing:border-box;">
+                <span style="display:flex;align-items:center;gap:12px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.18);border:1px solid rgba(255,255,255,0.3);font-size:1.5rem;flex-shrink:0;">${ic}</span><span>${esc(lbl)}</span></span>
+                <span style="font-size:1.05rem;color:#fef08a;font-weight:900;">→</span>
               </a>`).join('')}
           </div>
         </div>`).join('')}`;
@@ -562,16 +563,16 @@ module.exports = function mountChairperson25Suite(app, ctx) {
       </div>
       <div class="adm-card">
         <h3 style="margin-top:0;">📊 ${L(lang, 'የክፍሎች ንጽጽር ግራፍ', 'Department Performance Chart', 'Kiflete Giraafe')}</h3>
-        <canvas id="kpiChart" height="110"></canvas>
+        <div style="position:relative;max-width:440px;height:200px;margin:0 auto;"><canvas id="kpiChart"></canvas></div>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
           new Chart(document.getElementById('kpiChart'), {
             type: 'bar',
             data: {
               labels: ${JSON.stringify(Object.keys(latestMap).length ? Object.keys(latestMap) : ['No Evaluations'])},
-              datasets: [{ label: 'KPI Score (%)', data: ${JSON.stringify(Object.keys(latestMap).length ? Object.values(latestMap) : [0])}, backgroundColor: '#1e3a8a', borderRadius: 8 }]
+              datasets: [{ label: 'KPI Score (%)', data: ${JSON.stringify(Object.keys(latestMap).length ? Object.values(latestMap) : [0])}, backgroundColor: '#1e3a8a', borderRadius: 6 }]
             },
-            options: { scales: { y: { beginAtZero: true, max: 100 } } }
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
           });
         </script>
       </div>
@@ -990,11 +991,12 @@ module.exports = function mountChairperson25Suite(app, ctx) {
       </div>
       <div class="adm-card">
         <h3 style="margin-top:0;">📈 ${L(lang, 'የሚቀጥሉት 3 ወራት የቀሪ ሂሳብ ትንበያ ግራፍ', '3-Month Projected Cash Balance Chart', '3 Agani Woxu Tilibo Giraafe')}</h3>
-        <canvas id="cfChart" height="115"></canvas>
+        <div style="position:relative;max-width:440px;height:200px;margin:0 auto;"><canvas id="cfChart"></canvas></div>
         <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
         <script>
           new Chart(document.getElementById('cfChart'), {
             type: 'line',
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
             data: {
               labels: ['Now', '+1 Month', '+2 Months', '+3 Months'],
               datasets: [{ label: 'Projected Balance (ETB)', data: [${curBal.toFixed(2)}, ${proj1.toFixed(2)}, ${proj2.toFixed(2)}, ${proj3.toFixed(2)}], borderColor: '#059669', backgroundColor: 'rgba(5,150,105,0.16)', fill: true, tension: 0.3 }]
@@ -1411,13 +1413,13 @@ module.exports = function mountChairperson25Suite(app, ctx) {
         <div class="yaye-stat-card"><div class="yaye-stat-val">${retentionPct}%</div><div class="yaye-stat-lbl">${L(lang,'የቆይታ መጠን','Retention Rate','Keeshsho %')}</div></div>
       </div>
       <div class="adm-grid-2">
-        <div class="adm-card"><h3>📈 ${L(lang,'በየወሩ አዲስ የተመዘገቡ አባላት','Monthly New Member Growth','Aganu Haaro Miilla')}</h3><canvas id="grMonth" height="170"></canvas></div>
-        <div class="adm-card"><h3>🥧 ${L(lang,'የአባላት ሁኔታ ስርጭት','Active vs Transferred vs Inactive','Miillate Gara')}</h3><canvas id="grStat" height="170"></canvas></div>
+        <div class="adm-card" style="text-align:center;"><h3>📈 ${L(lang,'በየወሩ አዲስ የተመዘገቡ አባላት','Monthly New Member Growth','Aganu Haaro Miilla')}</h3><div style="position:relative;max-width:320px;height:195px;margin:0 auto;"><canvas id="grMonth"></canvas></div></div>
+        <div class="adm-card" style="text-align:center;"><h3>🥧 ${L(lang,'የአባላት ሁኔታ ስርጭት','Active vs Transferred vs Inactive','Miillate Gara')}</h3><div style="position:relative;max-width:220px;height:195px;margin:0 auto;"><canvas id="grStat"></canvas></div></div>
       </div>
       <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
       <script>
-        new Chart(document.getElementById('grMonth'), { type:'bar', data:{ labels:${JSON.stringify(byMonth.length ? byMonth.map(r => r.ym) : ['Now'])}, datasets:[{label:'New Members',data:${JSON.stringify(byMonth.length ? byMonth.map(r => r.c) : [0])},backgroundColor:'#15803d',borderRadius:6}] } });
-        new Chart(document.getElementById('grStat'), { type:'doughnut', data:{ labels:${JSON.stringify(byStatus.length ? byStatus.map(r => r.st) : ['Active'])}, datasets:[{data:${JSON.stringify(byStatus.length ? byStatus.map(r => r.c) : [1])},backgroundColor:['#15803d','#d97706','#dc2626','#1e3a8a']}] } });
+        new Chart(document.getElementById('grMonth'), { type:'bar', options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom' } }, scales:{ y:{ beginAtZero:true } } }, data:{ labels:${JSON.stringify(byMonth.length ? byMonth.map(r => r.ym) : ['Now'])}, datasets:[{label:'New Members',data:${JSON.stringify(byMonth.length ? byMonth.map(r => r.c) : [0])},backgroundColor:'#15803d',borderRadius:6}] } });
+        new Chart(document.getElementById('grStat'), { type:'doughnut', options:{ responsive:true, maintainAspectRatio:false, cutout:'56%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:11, font:{ size:11 } } } } }, data:{ labels:${JSON.stringify(byStatus.length ? byStatus.map(r => r.st) : ['Active'])}, datasets:[{data:${JSON.stringify(byStatus.length ? byStatus.map(r => r.c) : [1])},backgroundColor:['#15803d','#d97706','#dc2626','#1e3a8a']}] } });
       </script>`;
     res.send(renderLayout(req, { title: 'Growth & Retention', body }));
   });
