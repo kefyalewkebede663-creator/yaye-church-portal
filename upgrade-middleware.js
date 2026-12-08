@@ -94,21 +94,21 @@ function renderPublicHeroBanner(options = {}) {
   const ticker = options.ticker || L(lang,
     'እንኳን ወደ ያዬ አጥቢያ ቤተክርስቲያን ዲጂታል ፖርታል በደህና መጡ! እሁድ ጠዋት 3:00 ዋና አምልኮ • ረቡዕ ማታ 11:00 የጸሎት ፕሮግራም • ቅዳሜ ከሰዓት 8:00 ወጣቶችና መዘምራን',
     'Welcome to Ethiopia Misgana Evangelical Church — Yaye Local Church Portal! Sunday Worship 9:00 AM • Wednesday Prayer 5:00 PM • Saturday Youth & Choir 2:00 PM',
-    'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya keerunni daggini! Sambata Soodo 3:00 Magansi\'ra • Roowe 11:00 Huucatto • Qidaame 8:00 Wedella'
+    'Itiyophiyu Galatu Wongelaawite Beete Kiristaane — Yaye Axxibiya keerunni daggini! Sambata Soodo 3:00 Magansi\'ra • Sanyo,Roowe,Arbe soodo Guto 12:00-1:00 huucatote Yanna .Hamuse 11:00-2:00 Wedellu programe • Arbe  2:00 -6:00 Amuwu Huucatto'
   );
   const stats = options.stats || null;
 
   const statsHtml = stats ? `
     <div class="yaye-stats-row">
       <div class="yaye-stat-card"><div class="yaye-stat-val" data-count="${stats.members || 0}">${stats.members || 0}</div><div class="yaye-stat-lbl">${L(lang, 'ጠቅላላ አባላት', 'Total Members', 'Xaphooma Miilla')}</div></div>
-      <div class="yaye-stat-card"><div class="yaye-stat-val" data-count="${stats.prayers || 0}">${stats.prayers || 0}</div><div class="yaye-stat-lbl">${L(lang, 'የጸሎት ጥያቄዎች', 'Prayer Requests', 'Huucatto Xa\'mo')}</div></div>
-      <div class="yaye-stat-card"><div class="yaye-stat-val" data-count="${stats.announcements || 0}">${stats.announcements || 0}</div><div class="yaye-stat-lbl">${L(lang, 'ማስታወቂያዎች', 'Announcements', 'Egensiissa')}</div></div>
+      <div class="yaye-stat-card"><div class="yaye-stat-val" data-count="${stats.prayers || 0}">${stats.prayers || 0}</div><div class="yaye-stat-lbl">${L(lang, 'የጸሎት ጥያቄዎች', 'Prayer Requests', 'Huucattote Xa\'mo')}</div></div>
+      <div class="yaye-stat-card"><div class="yaye-stat-val" data-count="${stats.announcements || 0}">${stats.announcements || 0}</div><div class="yaye-stat-lbl">${L(lang, 'ማስታወቂያዎች', 'Announcements', 'Egensiisha')}</div></div>
     </div>
   ` : '';
 
   return `
     <div class="yaye-ticker-bar no-print">
-      <span class="yaye-ticker-badge">📢 ${L(lang, 'መልዕክት', 'Notice', 'Egensiisa')}</span>
+      <span class="yaye-ticker-badge">📢 ${L(lang, 'መልዕክት', 'Notice', 'Egensiisha')}</span>
       <div class="yaye-ticker-track"><span class="yaye-ticker-text">${ticker}</span></div>
     </div>
 
@@ -122,7 +122,7 @@ function renderPublicHeroBanner(options = {}) {
             <h1 class="yaye-hero-title">${L(lang,
               'የኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ',
               'Ethiopia Misgana Evangelical Church — Yaye Local Church',
-              'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya'
+              'Itiyophiyu Galatu Wongelawite Beete Kiristaane — Yaye Axxibiya'
             )}</h1>
             <p class="yaye-hero-sub">${L(lang,
               'ባለ 10 ዳሽቦርድ ዘመናዊ የቤተክርስቲያን አስተዳደር ፖርታል',
@@ -275,7 +275,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
 
     const name = escHtml(req.query.name || (certKey === 'marriage'
       ? L(lang, 'አቶ ... እና ወ/ሪት ...', 'Mr. ... & Ms. ...', 'Kalaa ... nna Adde ...')
-      : L(lang, 'የተከበሩ አገልጋይ / አባል', 'Honored Servant / Member', 'Ayirrissino Soqqamaanchu')));
+      : L(lang, 'የተከበሩ አገልጋይ / አባል', 'Honored Servant / Member', 'Ayiradu Soqqamaanchu')));
     const subtitle = escHtml(req.query.subtitle || (certKey === 'ministry'
       ? L(lang, 'በመዘምራን / በአገልግሎት ዘርፍ', 'Ministry & Leadership Service', 'Soqqanshote Kifle')
       : (certKey === 'baptism'
@@ -306,7 +306,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
         body1: L(lang,
           'በኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን ውስጥ በፍጹም ታማኝነት፣ በትጋት፣ በትሕትና እና በክርስቶስ ፍቅር ተሞልተው ላበረከቱት ድንቅ መንፈሳዊ አገልግሎት፣ ለቤተክርስቲያኒቱ ዕድገትና ለቅዱሳን መታነጽ ላሳዩት አርአያነት ያለው ጽናት በቤተክርስቲያኒቱ አመራርና ጉባኤ ስም ከልብ እናመሰግናለን።',
           'In heartfelt recognition and deep gratitude for your steadfast faithfulness, sacrificial dedication, humility, and Christ-like love shown in building up the Body of Christ at Ethiopia Misgana Evangelical Church — Yaye Local Church. Your exemplary service continues to inspire the congregation.',
-          'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya giddo wo\'ma ammanammatenni, diinaggaawimmatenninna Kiristoosi baxillinni assinohu maala\'lisanno ayyaanaamittete soqqanshora, beetete kiristaanete lophoranna amma\'naanote kaajjishshora uyinoonni.'
+          'Itiyophiyu Galatu Wongelawite Beete Kiristaane — Yaye Axxibiya giddo wo\'ma ammanammatenni, diinaggaawimmatenninna Kiristoosi baxillinni assinohu maala\'lisanno ayyaanaamittete soqqanshora, beetete kiristaanete lophoranna amma\'naanote kaajjishshora uyinoonni.'
         ),
         body2: L(lang,
           'የሠራዊት ጌታ እግዚአብሔር የእጅዎን ሥራ ሁሉ ይባርክ፤ በመንፈሳዊ ሕይወትዎና በቤተሰብዎ ላይ ጸጋውንና በረከቱን አብዝቶ ያፍስስልዎት።',
@@ -364,7 +364,7 @@ function attachUpgradeRoutes(app, ctx = {}) {
         body1: L(lang,
           'በኢትዮጵያ ምስጋና ወንጌላዊት ቤተክርስቲያን — ያዬ አጥቢያ ቤተክርስቲያን በቅዱስ መጽሐፍ ሥርዓት መሠረት በእግዚአብሔር፣ በቤተክርስቲያን አመራር እና በተሰበሰበው ጉባኤ ፊት በፍቅር፣ በታማኝነትና በመከባበር ዕድሜ ልክ አብረው ለመኖር የቅዱስ ጋብቻ ቃል ኪዳን መፈጸማቸውንና ጋብቻቸው በጸሎት መባረኩን ቤተክርስቲያኒቱ በይፋ ታረጋግጣለች።',
           'Were solemnly united together in the sacred covenant of Holy Matrimony according to the Holy Scriptures and the ordinances of Ethiopia Misgana Evangelical Church — Yaye Local Church, pledging lifelong love, faithfulness, honor, and godly devotion before Almighty God and the assembled witnesses.',
-          'Itiyophiyu Galatu Wongelawite Beetete Kiristaane — Yaye Axxibiya giddo Qullaawu Maxaafi seeri garinni Maganu, cimeeyyenna gubae albaanni baxillinni, ammanammatenninna ayirrisamatenni heeshshonsa wo\'ma ledo hee\'rate Qullaawu Adhamate qaale e\'inota beetete kiristaane buuxissanno.'
+          'Itiyophiyu Galatu Wongelawite Beete Kiristaane — Yaye Axxibiya giddo Qullaawu Maxaafi seeri garinni Maganu, cimeeyyenna gubae albaanni baxillinni, ammanammatenninna ayirrisamatenni heeshshonsa wo\'ma ledo hee\'rate Qullaawu Adhamate qaale e\'inota beetete kiristaane buuxissanno.'
         ),
         body2: L(lang,
           'ጌታ ኢየሱስ ክርስቶስ የቤታችሁ መሠረትና ራስ ይሁን፤ ትዳራችሁን በሰላም፣ በደስታ፣ በመተሳሰብና በዘር በረከት ይሙላው።',
